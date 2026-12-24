@@ -311,6 +311,11 @@ nav:
       - 3 、基础算法: Compilers/3 、基础算法.md
       - 4 、语法分析: Compilers/4 、语法分析.md
 
+  - Computer Graphics:
+      - 1 、WebGL 编程: CG/1 、WebGL 编程.md
+      - 2 、光栅式图形系统: CG/2 、光栅式图形系统.md
+      - 3 、几何变换: CG/3 、几何变换.md
+      - 4 、三维模型表示: CG/4 、三维模型表示.md
 
   - Machine Learning & Deep Learning:
       - ML:
