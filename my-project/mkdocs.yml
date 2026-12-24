@@ -185,7 +185,7 @@ extra_css:
   - stylesheets/toc.css
   - stylesheets/search.css
   - stylesheets/header.css?v=20261022-8
-  - stylesheets/mobile-nav.css?v=20261022-7
+  - stylesheets/mobile-nav.css?v=20261022-8
 
 
 # ---------------------------------------------------------------------------------------------------------

@@ -70,7 +70,9 @@ body[data-md-color-scheme="slate"] .tm-mobile-nav {
 .tm-mobile-nav__list > li + li { margin-top: 16px; }
 .tm-mobile-nav .tm-mobile-nav__link { font-size: var(--tm-nav-heading-size); font-weight: 500; line-height: var(--tm-nav-heading-line); letter-spacing: var(--tm-nav-heading-track); overflow-wrap: anywhere; text-wrap: balance; }
 .tm-mobile-nav button.tm-mobile-nav__link { display: inline-block; width: 100%; }
-.tm-mobile-nav__link svg { display: inline-block; width: 18px; height: auto; aspect-ratio: 11 / 12; margin-inline-start: .3em; }
+.tm-mobile-nav__github { display: inline-flex; align-items: center; gap: .3em; }
+.tm-mobile-nav__github span svg { display: block; width: .9em; height: .9em; fill: currentColor; }
+.tm-mobile-nav__github > svg { width: 18px; height: auto; aspect-ratio: 11 / 12; }
 .tm-mobile-nav .tm-mobile-nav__back { display: inline-flex; align-items: center; gap: 12px; font-size: clamp(14px, calc(14px + .125 * ((1440px - 100vw) / 66.5625)), 16px); font-weight: 500; line-height: clamp(20px, calc(20px + .185 * ((100vw - 375px) / 66.5625)), 22.96px); letter-spacing: 0; }
 .tm-mobile-nav__back svg { display: block; width: .95em; height: auto; aspect-ratio: 12 / 16; }
 .tm-mobile-nav__section { padding-top: 20px; }
