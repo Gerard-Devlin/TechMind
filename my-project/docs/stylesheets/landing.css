@@ -164,7 +164,18 @@ body:has(.tm-landing) .md-tabs { border-bottom: 1px solid var(--tm-rule); }
 .tm-showcase { --tm-shift: 0; --tm-step-opacity: 0; --tm-sticky-top: 80px; position: relative; height: min(57vw, 820px); margin: 0 auto 80px; }
 .tm-showcase[data-scroll-motion="true"] { height: 360svh; }
 .tm-showcase__sticky { position: sticky; top: var(--tm-sticky-top); height: calc(100svh - var(--tm-sticky-top)); min-height: 540px; overflow-x: clip; }
-.tm-showcase__art { position: absolute; z-index: 2; top: 50%; left: calc(50% + var(--tm-shift) * 26.55%); width: min(71.62%, 1120px); aspect-ratio: 2562 / 1642; transform: translate(-50%, -50%); filter: drop-shadow(0 16px 12px rgb(0 0 0 / .14)); }
+/* Keep the intro framing, then fit the complete 4:3 card beside the steps. */
+.tm-showcase__art {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: calc(50% + var(--tm-shift) * 15.5%);
+  --card-ratio: calc((2562 / 1642) * (1 - var(--tm-shift)) + (4 / 3) * var(--tm-shift));
+  width: calc(min(45.9%, 718px, 100svh - var(--tm-sticky-top) - 32px) * var(--card-ratio));
+  aspect-ratio: var(--card-ratio);
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 16px 12px rgb(0 0 0 / .14));
+}
 .tm-showcase__frame { position: absolute; inset: 0; opacity: 0; transform: translateY(12%); transition: opacity 460ms ease, transform 720ms cubic-bezier(.22, 1, .36, 1); }
 .tm-showcase__frame.is-active { z-index: 1; opacity: 1; transform: translateY(0); }
 .tm-showcase__frame.is-past { transform: translateY(-9%); }
@@ -305,7 +316,7 @@ body[data-md-color-scheme="default"] .tm-landing .tm-image--dark { display: none
   .tm-showcase__sticky { position: relative; top: auto; height: auto; min-height: 0; overflow: visible; }
   .tm-showcase__art { position: relative; top: auto; left: auto; display: flex; gap: 24px; width: 100%; aspect-ratio: auto; padding: 12px 32px 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 32px; scrollbar-width: none; transform: none; filter: none; }
   .tm-showcase__art::-webkit-scrollbar { display: none; }
-  .tm-showcase__frame, .tm-showcase__frame.is-past { position: relative; flex: 0 0 calc(100vw - 64px); aspect-ratio: 2562 / 1642; opacity: 1; transform: none; scroll-snap-align: start; }
+  .tm-showcase__frame, .tm-showcase__frame.is-past { position: relative; flex: 0 0 calc(100vw - 64px); aspect-ratio: 4 / 3; opacity: 1; transform: none; scroll-snap-align: start; }
   .tm-showcase__steps { position: relative; left: auto; top: auto; width: auto; max-width: 650px; margin: 16px auto 0; padding-inline: 32px; opacity: 1; transform: none; }
   .tm-systems { padding-inline: 24px; }
   .tm-showcase__detail p { margin-bottom: 14px; }
