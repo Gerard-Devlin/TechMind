@@ -168,8 +168,8 @@ body:has(.tm-landing) .md-tabs { border-bottom: 1px solid var(--tm-rule); }
 .tm-showcase__frame { position: absolute; inset: 0; opacity: 0; transform: translateY(12%); transition: opacity 460ms ease, transform 720ms cubic-bezier(.22, 1, .36, 1); }
 .tm-showcase__frame.is-active { z-index: 1; opacity: 1; transform: translateY(0); }
 .tm-showcase__frame.is-past { transform: translateY(-9%); }
-.tm-showcase__frame img { width: 100%; height: 100%; object-fit: contain; }
-.tm-showcase__frame--intro { overflow: hidden; border-radius: clamp(10px, 1.2vw, 20px); }
+.tm-showcase__frame img { width: 100%; height: 100%; object-fit: cover; }
+.tm-showcase__frame { overflow: hidden; border-radius: clamp(10px, 1.2vw, 20px); }
 .tm-showcase__intro-video {
   position: absolute;
   z-index: 2;
