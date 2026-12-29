@@ -13,33 +13,33 @@ FlashVID uses two complementary modules:
 
 ![FlashVID framework](../assets/images/AIE/flashvid-framework.png)
 
-It is a type of Training-free Before-LLM Compression: After the compression is completed, the original LLM does not need to be modified.
+It is a training-free, before-LLM compression method: the original LLM requires no modification after compression.
 
 ---
 
 ## II. Attention and Diversity-based Token Selection
 
-If we only focus on selecting tokens, it’s easy to concentrate on a few prominent areas. On the other hand, if we strive for diversity in features, we might end up retaining unimportant background information. ADTS combines both approaches.
+Selecting tokens by attention alone tends to concentrate them in a few salient regions. Pursuing feature diversity alone can retain unimportant background. ADTS combines both criteria.
 
 ### 1. Intra-frame diversity
 
-Calculating the cosine distance between pairs of tokens for the $f$ frame:
+Compute the pairwise cosine distances between tokens in frame $f$:
 
 $$
 D^{(f)}=1-\cos(E_v^{(f)},E_v^{(f)})
 $$
 
-The goal of the Max-Min Diversity Problem is to minimize the minimum distance between the selected tokens, thereby avoiding wasting resources on similar regions.
+The Max-Min Diversity Problem seeks to maximize the minimum pairwise distance among the selected tokens, so that the budget is not spent on similar regions.
 
 ### 2. CLS Attention: Calibration
 
-If the visual encoder does not have an explicit CLS token, then the following steps will be performed first:
+If the visual encoder has no explicit CLS token, first compute:
 
 $$
 A=\operatorname{Softmax}\left(\frac{QK^T}{\sqrt d}\right)
 $$
 
-Then, the attention received from other tokens in the same frame is averaged to obtain a CLS-equivalent score. This score is used to highlight the important areas within a single frame.
+Then average the attention each token receives from other tokens in the same frame to obtain a CLS-equivalent score. This score highlights important regions within each frame.
 
 ### 3. Event correlation calibration
 
@@ -82,7 +82,7 @@ $$
 p^*=\arg\max_{p\in\mathcal{R}^{(f-1)}}\operatorname{sim}(r_i^{(f)},p)
 $$
 
-If the similarity exceeds the threshold $T_\tau$, a parent-child relationship will be established between the two. After continuous execution, tokens that are semantically similar but may have different spatial positions will form a tree of temporal and spatial redundancy.
+If the similarity exceeds the threshold $T_\tau$, connect the two tokens with a parent-child edge. Repeating this process for the frames groups semantically similar tokens, even when they occupy different spatial positions, into a tree representing spatiotemporal redundancy.
 
 ![FlashVID TSTM](../assets/images/AIE/flashvid-tstm.png)
 
@@ -97,7 +97,7 @@ The final compression result consists of two parts:
 $$
 \hat{X}=\underbrace{\mathcal{C}}_{\text{Tree aggregation results}}
 \cup
-\underbrace{\left(\bigcup_{f=1}^{F}\mathcal{I}^{(f)}\right)}_{\text{ADTS Keep it as it is}}
+\underbrace{\left(\bigcup_{f=1}^{F}\mathcal{I}^{(f)}\right)}_{\text{Tokens kept unchanged by ADTS}}
 $$
 
 ---
@@ -128,9 +128,9 @@ merged = [tree.mean() for tree in forest]
 compressed = concat_in_order(important, merged)
 ```
 
-??? example "How do redundant trees form in moving objects?"
+??? example "How do redundant trees form when an object moves?"
 
-    The spatial positions of the three vehicles in three frames are respectively left, middle, and right. If the positions are fixed, the three vehicles will be considered as different tokens.
+    A car appears at the left, center, and right of three consecutive frames. Comparing only fixed spatial positions would treat these appearances as different tokens.
 
     TSTM compares the current token with **all** the candidate tokens of the previous frame.
 
@@ -142,27 +142,27 @@ compressed = concat_in_order(important, merged)
     frame 3: car@right
     ```
 
-    Although the three tokens have different coordinates, their semantic similarity is high enough, so they will be grouped into the same “tree” structure. Eventually, they will be combined into a single spatio-temporal representation.
+    Although the three tokens have different coordinates, their semantic similarity is high enough to link them into the same tree. They are eventually merged into one spatiotemporal representation.
 
 ---
 
 ## V. Characteristics and limitations
 
-| Properties | Description |
+| Property | Description |
 | ---- | ---- |
-| Joint modeling of space and time | No requirement for similar tokens to be located in the same spatial coordinates. |
-| Choose and merge complementary options | ADTS protects important information, while TSTM compresses the remaining redundant data. |
-| Event-awareness | Consider the context of the entire video as well as salience within each frame |
-| Before-LLM | It causes minimal interference to the LLM’s core components, and all layers can benefit from it. |
+| Joint spatiotemporal modeling | Similar tokens do not need to occupy the same spatial coordinates. |
+| Complementary selection and merging | ADTS protects important information, while TSTM compresses the remaining redundancy. |
+| Event awareness | Considers both salience within each frame and the context of the entire video. |
+| Before-LLM | Makes minimal changes to the LLM’s core components, and every layer benefits from the reduced sequence length. |
 
-According to the paper, under a 10% visual token retention rate, LLaVA-OneVision maintains 99.1% of its original average performance. At the same computational budget, Qwen2.5-VL can handle more frames. This number depends on the model used in the paper, the number of frames, and the evaluation settings.
+According to the paper, at a 10% visual-token retention rate, LLaVA-OneVision retains 99.1% of its original average performance. At the same computational budget, Qwen2.5-VL can process more frames. These results depend on the model, frame count, and evaluation settings used in the paper.
 
 Limitations:
 
-- The comparison between adjacent frames requires a similarity calculation at the $N_v^2$ level.
-- If the threshold is too low, tokens with different semantics will be combined into the same tree. If the threshold is too high, the compression will be insufficient.
-- Tree aggregation will weaken the precision of the timing of events; compensation must be provided through the retention tokens.
-- The method does not rely on specific problems; it is suitable for reuse of visual representations. However, it does not dynamically change the selection results based on specific issues.
+- Comparing adjacent frames requires a pairwise similarity computation that scales as $O(N_v^2)$.
+- If the threshold is too low, semantically different tokens can enter the same tree. If it is too high, too little compression occurs.
+- Tree aggregation can blur when an event occurs, so retained tokens must compensate for the lost temporal detail.
+- The method is question-independent, which makes compressed visual representations reusable. However, it does not adapt token selection dynamically to a particular question.
 
 ---
 

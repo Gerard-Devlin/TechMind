@@ -2,9 +2,9 @@
 
 ---
 
-## I. The VLLM Inference Pipeline
+## I. How VLLM Processes a Video
 
-A VLLM typically has three components:
+A video LLM (VLLM) typically has three components:
 
 ```mermaid
 flowchart LR
@@ -23,13 +23,13 @@ flowchart LR
 3. During **prefill**, the LLM processes the visual and question tokens together and builds the KV cache.
 4. During **decoding**, the model uses the KV cache to generate the answer one token at a time.
 
-If the video contains $F$ frames, and each frame generates $N_v$ tokens, then the total number of original visual tokens would be:
+If the video contains $F$ frames, and each frame generates $N_v$ tokens, then the total number of original visual tokens is:
 
 $$
 n_v=F\times N_v
 $$
 
-The longer the video, the higher the resolution, and the larger the $n_v$ will be. The actual input length also includes system prompts and questions:
+Longer videos and higher resolutions produce more visual tokens, so $n_v$ grows accordingly. The full input to the LLM also includes the system prompt and the question:
 
 $$
 n=n_{sys}+n_v+n_q
@@ -47,35 +47,35 @@ $$
 \boxed{\text{FLOPs}=L(4nd^2+2n^2d+2ndm)}
 $$
 
-Among them:
+The individual terms come from:
 
 - $4nd^2$ comes from the linear projection in attention.
 - $2n^2d$ is calculated based on the attention matrix. It increases with the square of the sequence length.
-- $2ndm$ from FFN.
+- $2ndm$ comes from the FFN.
 
-Reducing the number of visual tokens will also bring three benefits:
+Reducing the number of visual tokens has three benefits:
 
 | Benefits | Reasons |
 | ---- | ---- |
-| Prefill is faster. | Fewer tokens are processed per layer. |
-| Lower memory consumption | The KV cache stores fewer visual keys and values. |
+| Faster prefill. | Each layer processes fewer tokens. |
+| Lower memory use | The KV cache stores fewer visual keys and values. |
 | More frames can be read. | With the same token budget, it’s possible to cover longer videos. |
 
-There is a lot of redundancy in the video: the same background appears repeatedly, adjacent patches may represent the same object, and large areas of the image may be irrelevant to the problem at hand. The key to compression isn’t simply reducing the number of frames; rather, it involves:
+Videos contain substantial redundancy: the same background appears across frames, adjacent patches may represent the same object, and large regions may be irrelevant to the question. Effective compression keeps useful information while spending fewer tokens on each frame:
 
-> Use fewer tokens to retain information related to sequence, key details, and issues that need to be addressed.
+> Spend fewer tokens while preserving temporal order, key details, and the information the question requires.
 
 ---
 
 ## III. Where does the compression take place?
 
-| paradigm | Compressed position | Advantages | Disadvantages |
+| Approach | Where compression happens | Advantages | Disadvantages |
 | ---- | -------- | ---- | ---- |
-| Before-LLM | Before entering the LLM | All LLM layers benefit from acceleration, and they can be easily integrated with KV Cache and FlashAttention. | The deep semantic judgment of the LLM is still unknown during compression. |
-| Inner-LLM | The intermediate layer of the LLM | Problems can be utilized in conjunction with visual tokens for attention management. | The previous layers still need to process the entire sequence. |
-| Hybrid | Pre-LLMM and Intermediate Layers | Balancing cost reduction in the early stage with the relevance of issues | Implementing and managing caches is more complex. |
+| Before-LLM | Before the tokens enter the LLM | Every LLM layer benefits from the speedup, and the method integrates easily with KV caches and FlashAttention. | Compression must be decided without the LLM’s deeper semantic understanding. |
+| Inner-LLM | At intermediate LLM layers | Visual tokens can be compressed using attention influenced by the question. | The early layers still process the entire sequence. |
+| Hybrid | Before the LLM and at intermediate layers | Reduces early computation while keeping compression relevant to the question | Implementation and cache management are more complex. |
 
-??? example "Three methods for handling 6272 visual tokens"
+??? example "Handling 6,272 visual tokens with three approaches"
 
     Assuming a 32-frame video, with each frame generating 196 tokens, the total number of tokens would be:
 
@@ -83,11 +83,11 @@ There is a lot of redundancy in the video: the same background appears repeatedl
     32\times196=6272
     $$
 
-    - Before-LLM retains 20%, so each layer only processes approximately 1254 visual tokens.
+    - Before-LLM retains 20% of the visual tokens, so every layer processes only about 1,254 visual tokens.
     - The Inner-LLM retains 20% of the tokens after the 3rd layer. The first 3 layers still need to process all 6,272 tokens.
-    - In the hybrid approach, 40% of the data can be retained, and then 20% of it is compressed at the intermediate layer.
+    - The hybrid approach can retain 40% of the tokens before the LLM, then compress them to 20% at an intermediate layer.
 
-    Therefore, the same final retention rate does not represent the same actual amount of computation.
+    Thus, the same final retention rate does not imply the same actual computation.
 
 ---
 
@@ -107,13 +107,13 @@ The advantage of this method is its speed. However, the downside is that the inf
 
 ### 2. Token Merging
 
-First, find targets that have similar semantics for the token, and then aggregate them into a single target token:
+First, assign each token to a semantically similar target token, then aggregate the tokens assigned to each target:
 
 $$
 v'_j=\operatorname{Agg}\{v_i\mid a(i)=j\}
 $$
 
-Combining these elements allows for the preservation of some information from the compressed tokens. However, it is necessary to calculate the similarity between them and determine their relationships. If the clustering process itself is very slow, the time saved by compression might be offset by the preprocessing steps.
+Merging preserves some of the information in the removed tokens, but it requires computing similarities and deciding which tokens belong to each target. If clustering is slow, its preprocessing cost can outweigh the time saved by compression.
 
 ### 3. Time and space redundancy
 
@@ -127,41 +127,41 @@ Comparing adjacent frames based on fixed spatial coordinates only cannot handle 
 
 ## V. Common Evaluation Metrics
 
-| Indicators | Meaning |
+| Metric | Meaning |
 | ---- | ---- |
-| Retention Ratio | The proportion of visual tokens retained after compression |
-| FLOPs | Theoretical floating-point operations |
-| TTFT | Time from the start of the request until the first token is generated |
-| Prefill Latency | Time spent on processing the input data and establishing the KV Cache |
-| Decode Throughput | Number of tokens generated per second |
-| Peak Memory | The peak memory usage during the reasoning process |
+| Retention ratio | Fraction of visual tokens retained after compression |
+| FLOPs | Theoretical floating-point operation count |
+| TTFT | Time from the start of a request until the first token is generated |
+| Prefill latency | Time spent processing the input and building the KV cache |
+| Decode throughput | Number of tokens generated per second |
+| Peak memory | Maximum memory used during inference |
 
-A higher compression rate doesn’t necessarily mean it’s better. An effective method should be evaluated based on multiple factors:
+A higher compression rate is not necessarily better. Evaluate a compression method on several factors:
 
-1. Whether the compression itself is fast enough.
-2. Is the chronological order still correct?
-3. Whether small goals and instantaneous events are retained.
-4. Can compressed visual tokens be reused during multiple rounds of dialogue?
+1. Is compression itself fast enough?
+2. Is the temporal order preserved?
+3. Are small objects and brief events preserved?
+4. Can the compressed visual tokens be reused across multiple dialogue turns?
 
 ---
 
-## VI. Commonly evaluated datasets
+## VI. Common Evaluation Datasets
 
-| Data set | Scale | Main content | Points to note |
+| Dataset | Scale | Main content | Points to watch |
 | ------ | ---- | -------- | ------ |
-| [MVBench](https://arxiv.org/abs/2311.17005) | 20 types of video tasks | Action sequence, direction of movement, interaction between objects, and changes in state | Pay attention to whether the fine-grained time information is lost. |
-| [Video-MME](https://arxiv.org/abs/2405.21075) | 900 videos, 2700 question-and-answer sessions | Covering short, medium, and long videos that last from 11 seconds to 1 hour. | During comparison, it’s necessary to ensure that both cases use subtitles. |
+| [MVBench](https://arxiv.org/abs/2311.17005) | 20 types of video tasks | Action sequences, motion direction, object interactions, and state changes | Check whether fine-grained temporal information is lost. |
+| [Video-MME](https://arxiv.org/abs/2405.21075) | 900 videos, 2,700 questions | Short, medium, and long videos ranging from 11 seconds to 1 hour | Both compared methods must use the same subtitle setting. |
 | [LongVideoBench](https://arxiv.org/abs/2407.15754) | 3763 videos, 6678 multiple-choice questions | Information localization and reasoning in long videos | Focus on whether the sparse evidence has been compressed. |
-| [MLVU](https://arxiv.org/abs/2406.04264) | Multiple types of long videos, various tasks | Films, surveillance footage, first-person videos, animations, and games | Suitable for observing stability in various scenarios |
-| [EgoSchema](https://arxiv.org/abs/2308.09126) | More than 5,000 five-choice questions | Behavior understanding in first-person long videos | Focus on observing long-term causal relationships and behavioral clues. |
+| [MLVU](https://arxiv.org/abs/2406.04264) | Multiple long-video types and tasks | Films, surveillance footage, egocentric videos, animations, and games | Useful for checking stability across diverse scenarios. |
+| [EgoSchema](https://arxiv.org/abs/2308.09126) | More than 5,000 five-choice questions | Behavior understanding in long egocentric videos | Pay attention to long-range causal relationships and behavioral cues. |
 
-When comparing different methods, the Backbone, number of input frames, Token Budget, subtitle settings, and the division of evaluation data must all be consistent.
+When comparing methods, keep the backbone, number of input frames, token budget, subtitle settings, and evaluation split consistent.
 
 ---
 
 ## VII. LMMs-Eval
 
-[LMMs-Eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) is a unified multi-modal evaluation framework, not a specific evaluation dataset. It separates the model implementation from the dataset evaluation logic, allowing the same model to run multiple tasks, and multiple models to be tested for the same task.
+[LMMs-Eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) is a unified multimodal evaluation framework, not a single dataset. It separates the model implementation from the evaluation logic, so that one model can run multiple tasks and multiple models can be evaluated on the same task.
 
 ```mermaid
 flowchart LR
@@ -178,20 +178,20 @@ flowchart LR
     E --> J[JSON / JSONL Log Files]
 ```
 
-### 1. Core components
+### 1. Core Components
 
 | Composition | Purpose |
 | ---- | ---- |
-| Model Adapter | Load model: Convert the unified request into the input format required by the model. |
-| Task YAML | Declaring data sets, data partitioning, output types, and evaluation metrics |
+| Model adapter | Loads a model and converts a unified request into the input format expected by that model. |
+| Task YAML | Declares datasets, data splits, output types, and evaluation metrics. |
 | `doc_to_messages` | Convert a sample into text, image, video, or audio message. |
-| `process_results` | Parse the answer from the model output and generate the required results for the metrics. |
-| Metric Aggregation | Summarize metrics such as accuracy rate, and handle results from multiple processes. |
-| Sample Log | Save the input, output, and score for each example to make errors easier to investigate |
+| `process_results` | Parses the model output and computes the quantities needed for evaluation. |
+| Metric aggregation | Aggregates metrics such as accuracy and combines results from multiple processes. |
+| Sample log | Saves each sample’s input, output, and score for error analysis. |
 
-Modern multimodal models prefer using the Chat interface. Task samples are converted into structured messages with specified roles and media types, and then encoded using the model’s own Chat Template.
+Modern multimodal models use a chat interface. Each sample is converted into structured messages with specified roles and media types, then formatted with the model’s own chat template.
 
-### 2. Minimum command for execution
+### 2. Minimal Working Command
 
 ```bash
 python -m lmms_eval \
@@ -209,14 +209,14 @@ Common parameters:
 | `--model` | Model adapter name |
 | `--model_args` | Model parameters such as weight paths and device mappings |
 | `--tasks` | One or more task names |
-| `--batch_size` | Reasoning batch size |
-| `--limit` | Only running some samples is sufficient for Smoke Testing. |
+| `--batch_size` | Batch size used during evaluation |
+| `--limit` | Run only a small subset of samples for a smoke test. |
 | `--log_samples` | Save output per sample |
-| `--output_path` | Specify the results and log directory. |
+| `--output_path` | Directory for results and logs |
 
-??? example "Evaluating a Token compression method"
+??? example "Evaluating a token compression method"
 
-    Assuming that LLaVA-OneVision is connected to a compression ratio parameter `retention_ratio`, the following settings must be kept consistent:
+    Suppose LLaVA-OneVision exposes a compression parameter called `retention_ratio`. Keep all other settings identical:
 
     ```bash
     # Vanilla
@@ -238,9 +238,9 @@ Common parameters:
       --output_path results/compressed
     ```
 
-    The two experiments only differed in the compression ratio. The model weights, video decoding backend, number of sampling frames, prompts, task version, and random seeds all need to remain consistent across the experiments.
+    The two experiments differ only in retention ratio. Model weights, video decoding backend, frame sampling, prompts, task version, and random seeds must all stay the same across experiments.
 
-### 3. Integrating a New Method
+### 3. Integrating a New Compression Method
 
 When integrating compression methods such as FlashVID into LMMs-Eval, it is common to modify the visual feature paths in the model adapter:
 
@@ -256,19 +256,19 @@ compress_visual_tokens(...)   ← Integration method
 projector + LLM.generate(...)
 ```
 
-In addition to the task score, the following information should also be recorded in the same log:
+In addition to each task score, log the following measurements:
 
 - The number of original and compressed visual tokens.
-- Compression operator time consumption.
-- The segmenting time for Vision Encoder, Prefill, and Decode processes.
-- Peak available memory and the number of tokens generated.
+- Time spent in the compression operation.
+- Latency breakdown for the vision encoder, prefill, and decode stages.
+- Peak memory usage and the number of generated tokens.
 - The number of frames per sample, the duration of the video, and the retention rate.
 
-Only in this way can we distinguish between “a decrease in theoretical FLOPs” and “a real improvement in overall inference speed”.
+Only then can we tell whether lower theoretical FLOPs translate into faster end-to-end inference.
 
 !!! warning
 
-    `--limit` is only suitable for checking whether the code can run, and cannot be used as a definitive conclusion. Some samples may alter the task distribution. Formal comparisons should involve running the same complete data set, and logs for each sample should be retained.
+    `--limit` is only for checking that the code runs and cannot support a conclusive comparison. A subset may change the task distribution. Formal comparisons should evaluate the same complete dataset and retain per-sample logs.
 
 ---
 

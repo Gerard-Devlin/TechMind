@@ -9,7 +9,7 @@ while () {
 }
 ```
 
-??? example "Digital judgment"
+??? example "Counting the Digits of an Integer"
     ```c
     int main() {
         int a;
@@ -18,7 +18,7 @@ while () {
 
         printf("Enter a number:");
         scanf("%d", &a);
-        // The last two lines are written outside the loop to handle the case where the value is “0”. Otherwise, a zero will be output.
+        // Handle the final digit before the loop so that an input of 0 still produces a count of 1.
         digits++;
         a = a / 10;
 
@@ -30,15 +30,15 @@ while () {
 
         return 0;
     }
-    // There are numerical limits in the computer; very large numbers won’t work.
+    // Built-in integer types have a fixed range, so this approach fails for sufficiently large inputs.
     ```
 
 
 
-!!! bug "debug"
- 	- The test program often uses ==Boundary data==, such as data at the extremes of the valid range, special multiples, etc.
+!!! bug "Debugging"
+ 	- Test with ==boundary data==, such as the smallest and largest valid inputs and special multiples.
 
-	- There should be opportunities within the loop to change the conditions → Otherwise, it will turn into an infinite loop.
+	- The loop body must be able to change the condition. Otherwise, the loop may never terminate.
 
 ---
 
@@ -51,7 +51,7 @@ do {
 
 | `do-while` loop | `while` loop |
 | ------------------------ | ------------------------ |
-| First, **enter the loop**, and then check the conditions. | First, **determine the conditions** before entering the loop. |
+| Execute the body first, then test the condition. | Test the condition before each iteration. |
 
 ```c++
 int main() {
@@ -71,7 +71,7 @@ int main() {
 
 ---
 
-??? example "Number guessing game"
+??? example "Number-Guessing Game"
 
     ```c
     #include <bits/stdc++.h>
@@ -102,7 +102,7 @@ int main() {
     }
     ```
 
-??? example "average"
+??? example "Average of Positive Inputs"
 
     ```c
     #include <bits/stdc++.h>
@@ -134,13 +134,13 @@ int main() {
     }
     ```
 
-??? example "Integer reverse decomposition"
+??? example "Reversing an Integer One Digit at a Time"
 
-    To decompose the digits of an integer and perform calculations, follow these steps:
+    To process an integer one decimal digit at a time:
 
-    - The operation `% 10` is performed to obtain the units digit.
-    -  After the operation of `/ 10`, the units digit is removed.
-    - Repeat the above two steps until the integer becomes 0.
+    - `x % 10` extracts the units digit.
+    - `x / 10` removes the units digit.
+    - Repeat until `x` becomes 0.
 
     ```c
     #include <bits/stdc++.h>
@@ -157,7 +157,7 @@ int main() {
             reverse = reverse * 10 + digits;
             printf("%d,%d,%d\n", digits, x, reverse); // Test statements
         }
-        printf("The reverse is: %d", reverse); // Output in reverse order
+        printf("The reverse is: %d", reverse); // Print the accumulated reversed number.
         return 0;
     }
     ```
