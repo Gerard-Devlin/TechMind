@@ -118,7 +118,7 @@ int main() {
 | Escape the entire loop | Break out of this round of iteration, and proceed to the next round of iteration. |
 
 !!! warning
-	Both `break` and `continue` can only break out of this loop.
+	`break` exits the innermost enclosing loop or `switch`. `continue` skips the rest of the current iteration of the innermost loop.
 
 
 ??? example "Output prime numbers"

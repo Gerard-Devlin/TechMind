@@ -14,14 +14,14 @@
 - Complexity: Ideally $O(n)$, Worst-case $O(n^2)$, Average: $O(n^2)$
 - **Stable sorting** ✅
 - Direct Insertion Sort ✅: Insert each element into the already sorted portion, gradually expanding the sorted area.
-- Half-cut insertion sort: Utilizes binary search to determine where to insert each element, within the process of “inserting each element into the previously sorted portion”.
+- Binary insertion sort uses binary search to locate the insertion point in the sorted prefix.
 
 ### (2) Shell Sort
 
 
-- Complexity: Ideally $O(n)$, Worst-case $O(n^2)$, Average: $O(n^{1.3})$
+- Complexity depends on the gap sequence. Halving the gap gives $O(n\log n)$ in the best case and $O(n^2)$ in the worst case.
 - Unstable sorting ❌
-- Incremental value: $d$. Numbers are taken every $d$ times, and then insertion sort is performed within each group (the number of groups equals the number of increments).
+- For gap $d$, group elements whose indices have the same remainder modulo $d$. Apply insertion sort to each group.
 - Start with a gap of half the array length. Halve it each time, rounding down. The final pass is ordinary insertion sort **with a gap of $1$**.
 
 ---
@@ -90,24 +90,24 @@ void QuickSort(int A[], int left, int right) {
 
 - Complexity: Heap construction: $O(n)$, Sorting: $O(n\log n)$, Both best and worst cases: $O(n\log n)$
 - It must be a complete binary tree, and the nodes must be arranged in a **contiguous** sequence from left to right.
-- Radish Stack: All fathers are greater than their children.
-- Small root piles: All fathers are smaller than their children
+- Max-heap: Each parent is greater than or equal to its children.
+- Min-heap: Each parent is less than or equal to its children.
 
 !!! tip
 
-    Node $i$: Left child: $2i$, Right child: $2i+1$
+    With one-based indexing, the children of node $i$ are at $2i$ and $2i+1$, if present.
 
-!!! example "Radish pile"
+!!! example "Max-heap"
 
-    ① Building the heap: Start adjusting from the last non-leaf node. Each time, replace the node at the top of the heap with the larger one below it.
+    ① Build the heap from the last internal node back to the root. Sift each node down, swapping with its larger child only if that child is larger than the node.
 
-    ② Sorting: Move the top of the heap to the bottom, and adjust the new top accordingly.
+    ② Swap the root with the last element in the heap, shrink the heap by one, and sift the new root down. Repeat until only one element remains.
 ---
 
 ## IV. Merge Sort
 
 - Complexity: Best, worst, and average values are all $O(n\log n)$.
-- Merge: Each time, select the two smallest elements from each array (compare the first element of the remaining elements in each array).
+- Merge two sorted arrays by repeatedly taking the smaller of the two front elements. On ties, take the left one first to preserve stability. Append any remaining elements.
 - Merge sort: In each round, adjacent subsequences are merged pairwise.
 - Stable sorting ✅
 
@@ -162,10 +162,10 @@ void merge_sort(int *a, int l, int r) {
 | Sorting category | Sorting algorithms | Best time complexity | Worst-case time complexity | Average time complexity | Auxiliary space complexity | Stability |
 | -------- | ------------ | -------------- | -------------- | -------------- | -------------- | ------ |
 | Insertion Sort | Insertion Sort | $O(n)$         | $O(n^2)$       | $O(n^2)$       | $O(1)$         | Stable |
-| Insertion Sort | Half-balanced insertion sort | $O(n)$         | $O(n^2)$       | $O(n^2)$       | $O(1)$         | Stable |
-| Insertion Sort | Shell Sort | $O(n)$         | $O(n^2)$       | $O(n^{1.3})$   | $O(1)$         | Unstable |
+| Insertion Sort | Binary Insertion Sort | $O(n\log n)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | Stable |
+| Insertion Sort | Shell Sort (halving gaps) | $O(n\log n)$ | $O(n^2)$ | Depends on input distribution | $O(1)$ | Unstable |
 | Exchange Sort | Bubble Sort | $O(n)$         | $O(n^2)$       | $O(n^2)$       | $O(1)$         | Stable |
-| Exchange Sort | Quicksort | $O(n\log_2 n)$ | $O(n^2)$       | $O(n\log_2 n)$ | $O(\log_2 n)$  | Unstable |
+| Exchange Sort | Quicksort | $O(n\log n)$ | $O(n^2)$ | $O(n\log n)$ | $O(\log n)$ average, $O(n)$ worst | Unstable |
 | Selection Sort | Selection Sort | $O(n^2)$       | $O(n^2)$       | $O(n^2)$       | $O(1)$         | Unstable |
 | Selection Sort | Heapsort | $O(n\log_2 n)$ | $O(n\log_2 n)$ | $O(n\log_2 n)$ | $O(1)$         | Unstable |
 | Merge Sort | Merge Sort | $O(n\log_2 n)$ | $O(n\log_2 n)$ | $O(n\log_2 n)$ | $O(n)$         | Stable |
@@ -399,11 +399,11 @@ int main() {
 
 ---
 
-### E.g. 13-digit sorting
+### Example 13. Sorting by Digit Sum
 
 Problem description:
 
-Little Blue is very interested in the sum of the digits of a number. Today, he wants to sort the numbers based on the sum of their digits. When the sums of the digits of two numbers are different, the number with the smaller sum should be placed earlier. If the sums of the digits are equal, then the number with the smaller value should be placed earlier.
+Sort the numbers by increasing digit sum. Break ties by putting the smaller number first.
 
 For example, 2022 comes before 409 because the sum of the digits of 2022 is 6, which is less than the sum of the digits of 409, which is 13.
 
@@ -477,7 +477,7 @@ int main() {
 
 ---
 
-### E.g. 14 people queuing for water
+### Example 14. Queuing for Water
 
 Problem description
 

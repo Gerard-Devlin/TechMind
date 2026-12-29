@@ -314,7 +314,7 @@ extra_css:
   - stylesheets/toc.css?v=20261230-1
   - stylesheets/search.css
   - stylesheets/header.css?v=20261230-3
-  - stylesheets/mobile-nav.css?v=20261022-8
+  - stylesheets/mobile-nav.css?v=20261022-10
 
 
 # ---------------------------------------------------------------------------------------------------------

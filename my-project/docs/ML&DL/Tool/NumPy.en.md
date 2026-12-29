@@ -73,7 +73,7 @@ The following lines can be checked individually. In the example, `a` and `b` rep
 !!! tip
     When multiple conditions are combined, use `&`, `|`, and `~`. Each comparison should be enclosed in parentheses, e.g., `(a > 0) & (a < 1)`. Do not use Python’s `and` or `or` for this purpose.
 
-### 4. Deformation
+### 4. Reshaping
 
 | Operation | Syntax | Description |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ The following lines can be checked individually. In the example, `a` and `b` rep
 | Repeat element by element | `np.repeat(a, 3, axis=0)` | Each element repeats along the axis. |
 | Horizontally repeat the entire object | `np.tile(a, (2, 3))` | Flatten the entire array |
 
-### 5. Splicing
+### 5. Concatenation
 
 | Operation | Syntax | Description |
 | --- | --- | --- |
@@ -116,8 +116,8 @@ The following lines can be checked individually. In the example, `a` and `b` rep
 | Elementary-wise extreme values | `np.maximum(a, b)` / `np.minimum(a, b)` | Compare corresponding elements |
 | Matrix multiplication | `a @ b` / `np.matmul(a, b)` | It also supports batch broadcasting. |
 | Vector dot product | `np.vdot(a, b)` | After flattening, the complex numbers are conjugated. The first parameter remains unchanged. |
-| External area | `np.outer(a, b)` | The outer product of two vectors |
-| Einstein's summation | `np.einsum("bnd,bd->bn", a, b)` | Press the buttons to perform multiplication and summation operations. |
+| Outer product | `np.outer(a, b)` | The outer product of two vectors |
+| Einstein summation | `np.einsum("bnd,bd->bn", a, b)` | Use index notation to specify multiplication and summation. |
 
 ### 7. Statistics
 
@@ -233,7 +233,7 @@ print(b.dtype)  # float64
 
     `keepdims=True` will retain the eliminated axis for a length of `1`, making it easier for subsequent broadcasts.
 
-### 4. Replica
+### 4. Copies
 
 The memory behaviors of assignment, slicing, and fancy indexing are different:
 
@@ -279,7 +279,7 @@ print(a[..., -1]) # The last element of the last axis
 
 Integer indices will eliminate the corresponding axes, while slicing will retain the axes. The shape of `a[0]` is `(4,)`, and the shape of `a[0:1]` is `(1, 4)`.
 
-### 2. Fancy style
+### 2. Fancy indexing
 
 An integer array can select multiple positions at once.
 
@@ -329,7 +329,7 @@ Boolean mask assignment will directly modify the original array. The right side 
 
 ## IV. Shape
 
-### 1. Deformation
+### 1. Reshaping
 
 ```python
 a = np.arange(24).reshape(2, 3, 4)
@@ -364,7 +364,7 @@ print(np.squeeze(x, axis=0).shape)  # (3, 1)
 !!! warning
     Directly `squeeze()` will delete all axes with a length of `1`. If an axis has a specific meaning, specify `axis` clearly.
 
-### 3. Splicing
+### 3. Concatenation
 
 ??? example "Splicing and Stacking"
     ```python
@@ -474,7 +474,7 @@ clean = np.nan_to_num(a, nan=0.0, posinf=1e6, neginf=-1e6)
 
 ---
 
-## VI. Randomly
+## VI. Random numbers
 
 It is recommended to create a separate `Generator` for the new code:
 

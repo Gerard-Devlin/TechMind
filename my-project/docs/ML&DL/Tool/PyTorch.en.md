@@ -70,7 +70,7 @@ The following lines are examined independently. In the example, `x` and `y` repr
 !!! tip
     When multiple conditions are combined, use `&`, `|`, and `~`. Each comparison should be enclosed in parentheses, e.g., `(x > 0) & (x < 1)`. Do not use Python’s `and` or `or` for this purpose.
 
-### 4. Deformation
+### 4. Reshaping
 
 | Operation | Syntax | Description |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ The following lines are examined independently. In the example, `x` and `y` repr
 | Broadcast extension | `x.expand(4, -1)` | Expanded from `[1, D]` to `[4, D]`, shared storage |
 | Copying duplicates | `x.repeat(4, 1)` | Repeat the two-dimensional tensor along the `0` dimension `4` times. |
 
-### 5. Splicing
+### 5. Concatenation
 
 | Operation | Syntax | Description |
 | --- | --- | --- |
@@ -213,7 +213,7 @@ y = torch.tensor([0, 1, 2], dtype=torch.long)
 
 The types of input features, model parameters, and labels must match the requirements of the operator. For example, fully connected layers typically accept floating-point inputs, and the category labels in cross-entropy calculations use `long`.
 
-### 3. Equipment
+### 3. Device
 
 ```python
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -228,7 +228,7 @@ The model and the inputs involved in the same computation should be placed on co
 !!! tip
     `x.to(device)` will not directly modify the variable `x`; it should be written as `x = x.to(device)`. The `model.to(device)` of the model will modify the module itself.
 
-### 4. Deformation
+### 4. Reshaping
 
 **Reshape changes the shape. Permute changes the axis order.** To convert an image from `NCHW` to `NHWC`, reorder the axes. A reshape alone cannot do that.
 
@@ -275,7 +275,7 @@ During element-by-element operations, the alignment is done from the **rightmost
 
 `expand` uses broadcast sharing for storage, while `repeat` actually copies data. When it’s necessary to modify various elements after the expansion, please proceed with `clone()` first.
 
-### 6. Splicing
+### 6. Concatenation
 
 ??? example "cat and stack"
     ```python
@@ -469,7 +469,7 @@ optimizer = torch.optim.AdamW(
 
 ## V. Differentiation
 
-### 1. Calculation graph
+### 1. Computational graph
 
 When there are tensors in the input that require differentiation, the derivative operations will be recorded in the computation graph.
 
@@ -489,7 +489,7 @@ Here, it’s $L = \sum_i x_i^2$, so $\frac{\partial L}{\partial x_i} = 2x_i$.
 - `.grad`: This parameter is retained on leaf tensors that require gradient calculation, such as model parameters.
 - When calling `backward()` with non-scalar output, it is necessary to provide a matching external gradient, or convert it to a scalar first.
 
-### 2. Cumulative
+### 2. Gradient accumulation
 
 **The gradient is accumulated by default, and does not reset automatically.**
 
@@ -632,7 +632,7 @@ Continuing training after a break also requires saving the status of the optimiz
 
 ---
 
-## VII. Instances
+## VII. Examples
 
 ??? example "MNIST"
     Use a two-layer fully connected network to recognize handwritten digits. It relies on `torch` and `torchvision`; save as a Python script for execution. The first run will download MNIST.

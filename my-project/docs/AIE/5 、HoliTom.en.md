@@ -2,7 +2,7 @@
 
 ---
 
-## I. Core idea/thought
+## I. Core idea
 
 HoliTom’s “Holistic” approach involves compressing and covering the entire reasoning chain, rather than only dealing with a specific point in it.
 
@@ -68,7 +68,7 @@ Finally, by following the path from $B+1$ along `prev`, we can obtain the global
 
 After the time period is merged, the tokens are divided into two categories. HoliTom uses different methods to handle them:
 
-### 1. Non-time-redundant Tokens
+### 1. Temporally nonredundant tokens
 
 Calculating attention within the visual tower:
 
@@ -78,7 +78,7 @@ $$
 
 Average the attention values received for each token, and select the tokens with higher scores. These tokens correspond to regions that have changed or are significantly different. It is safer to keep them rather than re-clustering them.
 
-### 2. Time redundancy tokens
+### 2. Temporally redundant tokens
 
 For redundant tokens that have been merged into the first frame of a segment, use DPC-KNN:
 

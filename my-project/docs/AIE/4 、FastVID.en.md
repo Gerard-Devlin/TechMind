@@ -2,7 +2,7 @@
 
 ---
 
-## I. Core idea/thought
+## I. Core idea
 
 The goal of FastVID is to compress the video tokens before the LLM, while still preserving two key elements:
 

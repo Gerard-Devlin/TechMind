@@ -25,11 +25,11 @@ while(!Q.empty()){
 
 ## Example
 
-### E.g. 40 horses’ traversal
+### Example 40. Minimum Knight Moves
 
 Problem description
 
-There is a chessboard with a total of $n \times m$ squares. There is a knight at the point $(x, y)$. You need to calculate how many moves at least are required for the knight to reach any point on the chessboard.
+A knight starts at $(x,y)$ on an $n \times m$ chessboard. Find the minimum number of moves needed to reach each square.
 
 Input format
 

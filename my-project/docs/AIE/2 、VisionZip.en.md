@@ -25,7 +25,7 @@ $$
 S_h=\operatorname{Softmax}\left(\frac{Q_hK_h^T}{\sqrt{d_h}}\right)
 $$
 
-### 1. There is a CLS Token.
+### 1. With a CLS token
 
 Visual encoders like CLIP use CLS tokens to aggregate information from the entire image. By adding the attention scores of all attention heads related to a particular patch, and then selecting the Top-K elements…
 
@@ -37,7 +37,7 @@ $$
 \mathcal{I}_{dom}=\operatorname{TopK}(a,K)
 $$
 
-### 2. No CLS Token available
+### 2. Without a CLS token
 
 SigLIP does not have an explicit CLS token. In this case, the average attention received from other tokens is used for computation:
 

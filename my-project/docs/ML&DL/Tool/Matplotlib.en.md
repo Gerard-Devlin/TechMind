@@ -43,7 +43,7 @@ plt.show()
 
 ---
 
-## III. Marking
+## III. Markers and styles
 
 ### 1. Point label: `marker`
 
@@ -127,7 +127,7 @@ plt.show()
 
 - `markersize` is abbreviated as `ms`.
 
-### 6. Color code: `mec/mfc`
+### 6. Marker edge and face colors: `mec/mfc`
 
 - `markeredgecolor` is abbreviated as `mec`.
 - `markerfacecolor` is abbreviated as `mfc`.
@@ -157,9 +157,9 @@ plt.show()
 
 ---
 
-## V. Tags
+## V. Labels
 
-### 1. Title of horizontal and vertical coordinates
+### 1. Axis labels
 
 ```python
 plt.title("report")  # Chart title
@@ -321,7 +321,7 @@ plt.show()
 
 ---
 
-## XI. Bar chart `pie()`
+## XI. Pie chart `pie()`
 
 - The title passed in is `labels`.
 - Starting angle: `startangle`. By default, it starts from the $x$ axis.

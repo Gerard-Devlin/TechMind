@@ -626,7 +626,7 @@ WHERE EXISTS (
 );
 ```
 
-Here: `S.sid` comes from the **outer query**. The subquery must be executed **for each row** again.
+`S.sid` comes from the **outer query**. Logically, the subquery is evaluated for each outer row. The optimizer may choose an equivalent plan that avoids running it repeatedly.
 
 ------
 

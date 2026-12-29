@@ -50,17 +50,17 @@
 
 ## II. Path
 
-- **Trail**: For a path $w$, if the elements of $e_1, e_2, \ldots, e_k$ are pairwise distinct, then $w$ can be called a “trail”.
+- **Trail**: A walk $w$ is a trail if its edges $e_1, e_2, \ldots, e_k$ are pairwise distinct.
 
-- **Path** (also known as **simple path**): For a trace $w$, if the sequence of points it connects contains pairs of distinct midpoints, then $w$ can be considered a path.
+- **Path** (also known as **simple path**): A trail $w$ is a simple path if all its vertices are distinct.
 
-- **Cycle/Ring** (also known as **Simple Circuit**): For a circuit $w$, if $v_0 = v_k$ is the only pair of points that appears repeatedly in the sequence of points, then $w$ can be referred to as a cycle.
+- **Cycle/Ring** (also known as **Simple Circuit**): A circuit $w$ is a simple cycle if $v_0 = v_k$ is the only repeated vertex.
 
 ---
 
 ## III. Connectivity
 
-- **Undirected Graph**: ==Connection==. For any two vertices, there exists a path connecting them.
-- **Directed graph** ==Strong connections==. For every pair of vertices $u$ and $v$, there must be paths from $u$ to $v$ and from $v$ to $u$.
+- **Undirected graph**: ==Connected==. For any two vertices, there exists a path connecting them.
+- **Directed graph**: ==Strongly connected==. For every pair of vertices $u$ and $v$, there must be paths from $u$ to $v$ and from $v$ to $u$.
 
 ---

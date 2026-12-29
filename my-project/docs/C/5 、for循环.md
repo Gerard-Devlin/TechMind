@@ -118,7 +118,7 @@ int main() {
 | 跳出整个循环 | 跳出本轮循环，去下一轮循环 |
 
 !!! warning
-	`break` `continue` 都只能跳出本层循环
+	`break` 退出最内层的循环或 `switch`，`continue` 跳过最内层循环本轮剩下的语句，进入下一轮。
 
 
 ??? example "输出素数"

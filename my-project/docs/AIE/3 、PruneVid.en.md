@@ -2,7 +2,7 @@
 
 ---
 
-## I. Core idea/thought
+## I. Core idea
 
 PruneVid believes that there are two different types of redundancy in videos:
 
@@ -45,7 +45,7 @@ $$
 
 If it is $\bar{s}_i\geq\tau$, the position is considered a static token; otherwise, it is considered a dynamic token.
 
-### 3. Time merging and space merging
+### 3. Temporal and spatial merging
 
 The static token is averaged over time in the segment:
 
