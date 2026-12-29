@@ -1,6 +1,6 @@
 import { Marked, Renderer } from '../assets/vendor/ask-ai/marked.esm.js';
 import DOMPurify from '../assets/vendor/ask-ai/purify.es.mjs';
-import { courseImagePath, readEvents, requestHistory, sourcePageTitle, trustedDocURL, validatedNavigation, validatedSources } from './ask-ai-core.js?v=20261023-6';
+import { courseImagePath, readEvents, requestHistory, sourcePageTitle, trustedDocURL, validatedNavigation, validatedSources } from './ask-ai-core.js?v=20261229-1';
 
 const root = document.querySelector('[data-tm-ai-root]');
 if (root && !root.dataset.initialized) initialize(root);
@@ -65,7 +65,8 @@ function initialize(root) {
   let operation = 0;
   let returnFocus = launcher;
   let pinnedToBottom = true;
-  let renderFrame = null;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
   let scrollFrame = null;
   let restoredScrollPending = false;
   let turnstilePromise = null;
@@ -75,8 +76,8 @@ function initialize(root) {
   function setMode(mode) {
     selectedMode = ['answer', 'find', 'guide'].includes(mode) ? mode : 'answer';
     modeLabel.hidden = selectedMode === 'answer';
-    modeLabel.querySelector('span').textContent = selectedMode === 'find' ? 'Find a page' : 'Build a custom guide';
-    input.placeholder = selectedMode === 'find' ? 'Which topic are you looking for?' : selectedMode === 'guide' ? 'What would you like to learn?' : 'Ask about docs or what you want to build';
+    modeLabel.querySelector('span').textContent = selectedMode === 'find' ? '查找笔记' : '制定学习计划';
+    input.placeholder = selectedMode === 'find' ? '想查找哪个知识点？' : selectedMode === 'guide' ? '你想学什么？' : '输入问题，或追问这页笔记…';
     input.setAttribute('aria-label', input.placeholder);
   }
 
@@ -116,6 +117,7 @@ function initialize(root) {
     send.type = busy ? 'button' : 'submit';
     send.disabled = !busy && !input.value.trim();
     panel.setAttribute('aria-busy', String(busy));
+    for (const button of messages.querySelectorAll('[data-ai-regenerate], [data-ai-retry]')) button.disabled = busy;
   }
 
   function atBottom() { return thread.scrollHeight - thread.scrollTop - thread.clientHeight < 80; }
@@ -126,8 +128,12 @@ function initialize(root) {
   function positionRestoredConversation() {
     if (!restoredScrollPending || !root.classList.contains('is-open')) return;
     restoredScrollPending = false;
-    pinnedToBottom = true;
-    followScroll(true);
+    const latest = turns.at(-1)?.element;
+    if (!latest) return;
+    // Start with the question and the first paragraph, even on a short screen.
+    thread.scrollTop += latest.getBoundingClientRect().top - thread.getBoundingClientRect().top - 16;
+    pinnedToBottom = atBottom();
+    $('[data-ai-bottom]').hidden = pinnedToBottom;
   }
   function scheduleFollowScroll() {
     if (scrollFrame !== null) return;
@@ -209,8 +215,11 @@ function initialize(root) {
       const pattern = /\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\]/g;
       let offset = 0;
       for (const match of node.textContent.matchAll(pattern)) {
-        content.append(node.textContent.slice(offset, match.index));
+        const prefix = node.textContent.slice(offset, match.index);
         const cited = match[1].split(',').map(Number).map(id => turn.sources.find(source => source.id === id)).filter(Boolean);
+        // Keep a trailing footnote with the last Chinese character and punctuation.
+        const tail = cited.length === 1 && prefix.match(/[\u3400-\u9fff][ \t]*$/u)?.[0];
+        content.append(tail ? prefix.slice(0, -tail.length) : prefix);
         if (!cited.length) content.append(match[0]);
         for (const source of cited) {
           const anchor = document.createElement('a');
@@ -223,6 +232,14 @@ function initialize(root) {
           content.append(anchor);
         }
         offset = match.index + match[0].length;
+        const punctuation = node.textContent.slice(offset).match(/^[，。！？；：、,.!?;:]+/u)?.[0];
+        if (cited.length && (tail || punctuation)) {
+          const group = document.createElement('span');
+          group.className = 'tm-ai__citation-end';
+          group.append(tail || '', content.lastChild, punctuation || '');
+          content.append(group);
+          offset += punctuation?.length || 0;
+        }
       }
       content.append(node.textContent.slice(offset));
       node.replaceWith(content);
@@ -231,9 +248,13 @@ function initialize(root) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'tm-ai__code-copy';
-      button.textContent = 'Copy code';
+      button.textContent = '复制代码';
       button.dataset.aiCopyCode = '';
-      block.prepend(button);
+      const language = block.querySelector('code')?.className.match(/language-([\w+#.-]+)/)?.[1];
+      const label = document.createElement('span');
+      label.className = 'tm-ai__language';
+      label.textContent = language || 'Code';
+      block.prepend(label, button);
     }
     for (const table of fragment.querySelectorAll('table')) {
       const wrapper = document.createElement('div');
@@ -244,15 +265,13 @@ function initialize(root) {
   }
 
   function sourceCard(source) {
-    const card = document.createElement('div');
+    const card = document.createElement('a');
     card.className = 'tm-ai__source-card';
-    const label = document.createElement('small');
-    label.textContent = 'Related page';
-    const title = document.createElement('h3');
+    card.href = localDocumentURL(source.url);
+    card.dataset.aiDocument = source.url;
+    card.title = source.title;
+    const title = document.createElement('strong');
     title.textContent = sourcePageTitle(source.title);
-    title.title = source.title;
-    title.setAttribute('aria-label', source.title);
-    card.append(label);
     const imageFrame = document.createElement('div');
     imageFrame.className = 'tm-ai__source-image';
     const image = document.createElement('img');
@@ -261,14 +280,13 @@ function initialize(root) {
     image.addEventListener('error', () => imageFrame.remove(), { once: true });
     imageFrame.append(image); card.append(imageFrame);
     const content = document.createElement('div'); content.className = 'tm-ai__source-content';
-    content.append(title);
-    if (source.excerpt) { const excerpt = document.createElement('p'); excerpt.textContent = source.excerpt; content.append(excerpt); }
-    const origin = document.createElement('small'); origin.className = 'tm-ai__source-badge'; origin.textContent = 'TechMind docs';
-    content.append(origin);
-    const open = document.createElement('a'); open.className = 'tm-ai__open-page'; open.textContent = 'Open page';
-    open.href = localDocumentURL(source.url); open.dataset.aiDocument = source.url;
-    open.setAttribute('aria-label', `Open page: ${source.title}`);
-    card.append(content, open);
+    const label = document.createElement('small');
+    label.textContent = '相关笔记';
+    content.append(label, title);
+    const arrow = document.createElement('span');
+    arrow.textContent = '→';
+    arrow.setAttribute('aria-hidden', 'true');
+    card.append(content, arrow);
     return card;
   }
 
@@ -280,7 +298,9 @@ function initialize(root) {
     // Sources accordion or a stack of duplicate chapter cards. All retrieved
     // sections remain reachable through the answer's numbered citations; find
     // mode also lists its page candidates in the answer itself.
-    area.append(sourceCard(turn.sources[0]));
+    const citation = turn.element.querySelector('.tm-ai__citation');
+    const first = turn.sources.find(item => item.url === citation?.dataset.aiDocument);
+    area.append(sourceCard(first || turn.sources[0]));
   }
 
   function makeAction(label, icon, extra = {}) {
@@ -295,12 +315,49 @@ function initialize(root) {
     const actions = turn.element.querySelector('[data-ai-actions]');
     actions.replaceChildren();
     if (!turn.answer || !turn.complete) return;
-    const copy = makeAction('Copy response', copyIcon, { aiCopy: '' });
-    const like = makeAction('Helpful (saved on this device only)', '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 5-7h1a2 2 0 0 1 2 2l-1 5h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', { aiVote: 'up' });
-    const dislike = makeAction('Not helpful (saved on this device only)', '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g transform="rotate(180 12 12)"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 5-7h1a2 2 0 0 1 2 2l-1 5h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>', { aiVote: 'down' });
+    const copy = makeAction('复制回答', copyIcon, { aiCopy: '' });
+    const like = makeAction('有帮助（仅当前会话）', '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 5-7h1a2 2 0 0 1 2 2l-1 5h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', { aiVote: 'up' });
+    const dislike = makeAction('没帮助（仅当前会话）', '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g transform="rotate(180 12 12)"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 5-7h1a2 2 0 0 1 2 2l-1 5h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>', { aiVote: 'down' });
     like.setAttribute('aria-pressed', String(turn.vote === 'up'));
     dislike.setAttribute('aria-pressed', String(turn.vote === 'down'));
-    actions.append(copy, like, dislike);
+    const regenerate = makeAction('重新生成', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-14-3M4 14a8 8 0 0 0 14 3"/></svg>', { aiRegenerate: '' });
+    const note = document.createElement('span');
+    note.className = 'tm-ai__action-note';
+    actions.append(copy, like, dislike, regenerate, note);
+  }
+
+  function startProgress(turn) {
+    const details = document.createElement('details');
+    details.className = 'tm-ai__progress is-running';
+    const summary = document.createElement('summary');
+    const list = document.createElement('ol');
+    details.append(summary, list);
+    const status = turn.element.querySelector('[data-ai-status]');
+    turn.element.querySelector('.tm-ai__progress')?.remove();
+    status.before(details);
+    const start = performance.now();
+    let current;
+    function completeStep() {
+      if (!current) return;
+      current.classList.add('is-done');
+      current.textContent = current.dataset.result;
+    }
+    function step(label, result = label) {
+      if (current?.textContent === label) return;
+      completeStep();
+      current = document.createElement('li');
+      current.textContent = label;
+      current.dataset.result = result;
+      list.append(current);
+      summary.textContent = label;
+    }
+    function finish(result) {
+      const seconds = ((performance.now() - start) / 1000).toFixed(1);
+      details.classList.remove('is-running');
+      if (result === '完成') completeStep();
+      summary.textContent = result === '完成' ? `用时 ${seconds} 秒` : `${result} · ${seconds} 秒`;
+    }
+    return { step, finish };
   }
 
   function createTurn(question, mode, previous = {}) {
@@ -309,7 +366,7 @@ function initialize(root) {
     article.className = 'tm-ai__turn';
     const user = document.createElement('p'); user.className = 'tm-ai__user'; user.textContent = question;
     const status = document.createElement('p'); status.className = 'tm-ai__status'; status.dataset.aiStatus = ''; status.setAttribute('role', 'status');
-    status.textContent = mode === 'find' ? 'Finding pages…' : 'Searching the docs…';
+    status.hidden = true;
     const answer = document.createElement('div'); answer.className = 'tm-ai__answer'; answer.dataset.aiAnswer = '';
     const sources = document.createElement('div'); sources.className = 'tm-ai__sources'; sources.dataset.aiSources = '';
     const actions = document.createElement('div'); actions.className = 'tm-ai__actions'; actions.dataset.aiActions = '';
@@ -320,14 +377,54 @@ function initialize(root) {
     return turn;
   }
 
-  function renderAnswer(turn, final = false) {
-    const paint = () => {
-      renderFrame = null;
-      renderMarkdown(turn, turn.element.querySelector('[data-ai-answer]'));
-      followScroll();
+  function renderAnswer(turn) {
+    renderMarkdown(turn, turn.element.querySelector('[data-ai-answer]'));
+    renderMath(turn);
+    followScroll();
+  }
+
+  // Smooth out bursts without delaying the network reader. Only reveal new
+  // replies, and catch up quickly if a large chunk arrives in one event.
+  function answerStream(turn, signal) {
+    let pending = '';
+    let ended = false;
+    let timer;
+    let resolveDrain;
+    const drained = new Promise(resolve => { resolveDrain = resolve; });
+    function tick() {
+      timer = null;
+      if (signal.aborted || !pending) return;
+      let end = pending.length;
+      if (!reducedMotion.matches && !document.hidden && root.classList.contains('is-open')) {
+        const count = Math.max(1, Math.ceil(pending.length / 14));
+        const boundary = segmenter?.segment(pending).containing(count - 1);
+        end = boundary ? boundary.index + boundary.segment.length
+          : Array.from(pending).slice(0, count).join('').length;
+      }
+      turn.answer += pending.slice(0, end);
+      pending = pending.slice(end);
+      renderAnswer(turn);
+      if (pending) timer = setTimeout(tick, 25);
+      else if (ended) resolveDrain();
+    }
+    function stop() {
+      clearTimeout(timer);
+      resolveDrain();
+    }
+    signal.addEventListener('abort', stop, { once: true });
+    return {
+      push(text) {
+        if (turn.answer.length + pending.length + text.length > 64000) throw new Error('回答过长，已停止生成。');
+        pending += text;
+        if (!timer) timer = setTimeout(tick, 16);
+      },
+      finish() {
+        ended = true;
+        if (!pending) resolveDrain();
+        return drained;
+      },
+      stop,
     };
-    if (final) { if (renderFrame) cancelAnimationFrame(renderFrame); paint(); renderMath(turn); }
-    else if (!renderFrame) renderFrame = requestAnimationFrame(paint);
   }
 
   function renderMath(turn) {
@@ -395,32 +492,39 @@ function initialize(root) {
     } catch { return null; }
   }
 
-  async function submit(question = input.value.trim(), mode = selectedMode, retryTurn = null) {
+  async function submit(question = input.value.trim(), mode = selectedMode, retryTurn = null, regenerate = false) {
     if (controller || !question.trim()) return;
-    if (question.length > 2000) { setNotice('Please keep your question within 2000 characters.'); return; }
-    if (/\bsk-[a-zA-Z0-9_-]{20,}\b/.test(question)) { setNotice('Please do not share API keys, passwords, or other sensitive information.'); return; }
+    if (question.length > 2000) { setNotice('问题请控制在 2000 字以内。'); return; }
+    if (/\bsk-[a-zA-Z0-9_-]{20,}\b/.test(question)) { setNotice('请勿输入 API 密钥、密码等敏感信息。'); return; }
     const endpoint = endpointURL();
-    if (!endpoint) { setNotice('Ask AI is not connected yet. Please try again later.'); return; }
+    if (!endpoint) { setNotice('Ask AI 尚未连接。请稍后重试。'); return; }
     const id = ++operation;
     const abort = new AbortController(); controller = abort;
     const history = requestHistory(retryTurn ? turns.slice(0, turns.indexOf(retryTurn)) : turns);
+    if (regenerate) retryTurn = null; // Keep the previous response, even if the new request fails.
     const turn = retryTurn || createTurn(question, mode);
     if (!retryTurn) turns.push(turn);
-    else { turn.answer = ''; turn.sources = []; turn.complete = false; turn.element.querySelector('[data-ai-answer]').replaceChildren(); turn.element.querySelector('[data-ai-actions]').replaceChildren(); turn.element.querySelector('[data-ai-sources]').replaceChildren(); }
+    else { turn.navigation = null; turn.answer = ''; turn.sources = []; turn.complete = false; turn.element.querySelector('[data-ai-answer]').replaceChildren(); turn.element.querySelector('[data-ai-actions]').replaceChildren(); turn.element.querySelector('[data-ai-sources]').replaceChildren(); }
     const status = turn.element.querySelector('[data-ai-status]');
-    status.hidden = false; status.classList.remove('is-error'); status.textContent = mode === 'find' ? 'Searching the docs…' : 'Thinking…';
-    input.value = ''; setMode('answer'); updateInput(); updateBusy(true); setNotice();
+    status.hidden = true;
+    status.classList.remove('is-error');
+    const progress = startProgress(turn);
+    if (!retryTurn && !regenerate) { input.value = ''; setMode('answer'); }
+    updateInput(); updateBusy(true); setNotice();
     pinnedToBottom = true; followScroll(true);
+    const stream = answerStream(turn, abort.signal);
     let done = false;
     try {
+      if (root.dataset.siteKey) progress.step('正在验证请求', '请求验证通过');
       const token = await verificationToken(abort.signal);
+      progress.step('思考中', '已收到服务响应');
       const response = await fetch(endpoint, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, body: JSON.stringify({ question, mode, currentPage: currentPage(), history, clientId: clientID(), ...(token ? { turnstileToken: token } : {}) }), signal: abort.signal });
       if (!response.ok) {
         const retry = Number(response.headers.get('retry-after'));
-        const errors = { 429: `Too many requests. ${Number.isFinite(retry) && retry > 0 ? `Try again in ${Math.ceil(retry)} seconds.` : 'Please try again later.'}`, 403: 'Verification failed. Please try again.', 503: 'Ask AI is temporarily unavailable. Please try again later.' };
-        throw new Error(errors[response.status] || 'Unable to connect. Check your network and try again.');
+        const errors = { 429: `请求过于频繁。${Number.isFinite(retry) && retry > 0 ? `请在 ${Math.ceil(retry)} 秒后重试。` : '请稍后重试。'}`, 403: '验证失败，请重试。', 503: 'Ask AI 暂时不可用。请稍后重试。' };
+        throw new Error(errors[response.status] || '连接失败，请检查网络后重试。');
       }
-      if (!response.headers.get('content-type')?.includes('text/event-stream')) throw new Error('The response could not be read. Please try again.');
+      if (!response.headers.get('content-type')?.includes('text/event-stream')) throw new Error('无法读取回答，请重试。');
       for await (const event of readEvents(response.body)) {
         if (id !== operation) return;
         if (event.event === 'sources') {
@@ -433,22 +537,25 @@ function initialize(root) {
           const retrieval = event.data.retrieval;
           if (['hybrid', 'lexical'].includes(retrieval?.method)) turn.element.dataset.retrievalMethod = retrieval.method;
           if (typeof retrieval?.semanticExecuted === 'boolean') turn.element.dataset.semanticExecuted = String(retrieval.semanticExecuted);
-          if (retrieval?.unavailable) setNotice('Document search is temporarily unavailable. Chat is still available.');
-          else if (event.data.indexStale) setNotice('Using a cached documentation index. Recent changes may not appear yet.');
-          status.textContent = mode === 'find' ? 'Finding pages…' : 'Writing an answer…';
+          if (retrieval?.unavailable) setNotice('笔记检索暂时不可用，仍可继续对话。');
+          else if (event.data.indexStale) setNotice('正在使用缓存索引，可能缺少最近更新的内容。');
+          if (turn.sources.length) progress.step(`找到 ${turn.sources.length} 条笔记来源`);
         } else if (event.event === 'delta' && typeof event.data.text === 'string') {
-          turn.answer += event.data.text;
-          if (turn.answer.length > 64000) throw new Error('The response is too long and has been stopped.');
-          status.hidden = true; renderAnswer(turn);
+          if (!turn.answer && event.data.text) progress.step('正在生成回答', '回答生成完毕');
+          stream.push(event.data.text);
         } else if (event.event === 'done') {
-          done = true; turn.complete = true; turn.truncated = Boolean(event.data.truncated);
-        } else if (event.event === 'error') { throw new Error('The response was interrupted. Please try again.'); }
+          done = true; turn.truncated = Boolean(event.data.truncated);
+        } else if (event.event === 'error') { throw new Error('回答中断，请重试。'); }
       }
-      if (!done) throw new Error('The connection was interrupted. This response may be incomplete.');
-      if (!turn.answer && !turn.sources.length) throw new Error('The response was empty. Please try again.');
+      if (!done) throw new Error('连接中断，回答可能不完整。');
+      await stream.finish();
+      abort.signal.throwIfAborted();
+      if (!turn.answer && !turn.sources.length) throw new Error('没有收到回答，请重试。');
+      turn.complete = true;
+      progress.finish('完成');
       status.hidden = true;
-      renderAnswer(turn, true); renderSources(turn); renderActions(turn);
-      if (turn.truncated) { status.textContent = 'Response limit reached. Ask a follow-up to continue.'; status.hidden = false; }
+      renderSources(turn); renderActions(turn);
+      if (turn.truncated) { status.textContent = '回答已达长度上限，可以追问「继续」。'; status.hidden = false; }
       save(); announce(turn.sources.length ? 'Response complete. Document sources are available.' : 'Response complete.');
       if (turn.navigation && turn.navigation !== currentPage()) {
         const target = prepareDocumentNavigation(turn.navigation);
@@ -456,13 +563,14 @@ function initialize(root) {
       }
     } catch (error) {
       if (id !== operation) return;
-      renderAnswer(turn, true); renderSources(turn);
+      progress.finish(abort.signal.aborted ? '已停止' : '未完成');
+      stream.stop(); renderSources(turn);
       status.hidden = false;
-      if (abort.signal.aborted) { status.textContent = 'Response stopped'; turn.complete = Boolean(turn.answer); renderActions(turn); announce('Response stopped'); }
+      if (abort.signal.aborted) { status.textContent = '已停止生成'; turn.complete = Boolean(turn.answer); renderActions(turn); announce('已停止生成'); }
       else {
         status.classList.add('is-error');
-        status.textContent = error.message?.startsWith('verification') ? 'Verification is unavailable. Check your network and try again.' : error.message?.includes('fetch') || error.name === 'TypeError' ? 'Unable to connect. Check your network and try again.' : ['invalid_event','incomplete_event','stream_too_large','empty_stream'].includes(error.message) ? 'The response could not be read. Please try again.' : error.message;
-        const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'tm-ai__source-toggle'; retry.textContent = 'Retry'; retry.dataset.aiRetry = '';
+        status.textContent = error.message?.startsWith('verification') ? '验证服务暂时不可用，请检查网络后重试。' : error.message?.includes('fetch') || error.name === 'TypeError' ? '连接失败，请检查网络后重试。' : ['invalid_event','incomplete_event','stream_too_large','empty_stream'].includes(error.message) ? '无法读取回答，请重试。' : error.message;
+        const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'tm-ai__source-toggle'; retry.textContent = '重试'; retry.dataset.aiRetry = '';
         turn.element.querySelector('[data-ai-actions]').append(retry);
         announce(status.textContent);
       }
@@ -473,7 +581,6 @@ function initialize(root) {
 
   function reset() {
     operation++; controller?.abort(); controller = null;
-    if (renderFrame) cancelAnimationFrame(renderFrame); renderFrame = null;
     restoredScrollPending = false;
     pinnedToBottom = true;
     turns = []; messages.replaceChildren(); welcome.hidden = false;
@@ -482,10 +589,33 @@ function initialize(root) {
     input.focus({ preventScroll: true }); announce('New chat started');
   }
 
+  function confirmAction(button, text) {
+    announce(text);
+    const note = button.closest('[data-ai-actions]')?.querySelector('.tm-ai__action-note');
+    if (!note) return;
+    clearTimeout(note.timer);
+    note.textContent = text;
+    note.timer = setTimeout(() => { note.textContent = ''; }, 1800);
+  }
+
   async function copyText(text, button, label) {
-    try { await navigator.clipboard.writeText(text); button.title = 'Copied'; announce('Copied'); if (label) button.textContent = 'Copied'; }
-    catch { announce('Copy unavailable. Select the text and copy it manually.'); }
-    setTimeout(() => { if (button.isConnected) { button.title = label || 'Copy response'; if (label) button.textContent = label; } }, 1800);
+    if (button.classList.contains('is-copied')) return;
+    const original = button.innerHTML;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (label) button.textContent = '已复制';
+      else button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>';
+      button.classList.add('is-copied');
+      announce('已复制');
+    } catch {
+      if (!label) return confirmAction(button, '复制失败，请手动复制');
+      button.textContent = '复制失败';
+    }
+    setTimeout(() => {
+      if (!button.isConnected) return;
+      button.classList.remove('is-copied');
+      button.innerHTML = original;
+    }, 1800);
   }
 
   root.addEventListener('click', event => {
@@ -499,10 +629,18 @@ function initialize(root) {
     const turn = turns.find(item => item.element.contains(event.target));
     if (!turn) return;
     const code = event.target.closest('[data-ai-copy-code]');
-    if (code) return copyText(code.parentElement.querySelector('code')?.textContent || '', code, 'Copy code');
+    if (code) return copyText(code.parentElement.querySelector('code')?.textContent || '', code, '复制代码');
     const copy = event.target.closest('[data-ai-copy]'); if (copy) return copyText(turn.answer, copy);
     const vote = event.target.closest('[data-ai-vote]');
-    if (vote) { turn.vote = turn.vote === vote.dataset.aiVote ? null : vote.dataset.aiVote; renderActions(turn); save(); announce('Feedback saved on this device only'); return; }
+    if (vote) {
+      turn.vote = turn.vote === vote.dataset.aiVote ? null : vote.dataset.aiVote;
+      for (const item of turn.element.querySelectorAll('[data-ai-vote]')) {
+        item.setAttribute('aria-pressed', String(turn.vote === item.dataset.aiVote));
+      }
+      save();
+      return;
+    }
+    if (event.target.closest('[data-ai-regenerate]')) return submit(turn.question, turn.mode, turn, true);
     if (event.target.closest('[data-ai-retry]')) submit(turn.question, turn.mode, turn);
   });
 
@@ -560,6 +698,7 @@ function initialize(root) {
       });
     } else sessionStorage.removeItem(storageKey);
   } catch { try { sessionStorage.removeItem(storageKey); } catch {} }
+  setMode('answer');
   updateInput();
   restoredScrollPending = turns.length > 0;
   // Desktop document navigation may have opened the dock before rehydration.

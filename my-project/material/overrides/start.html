@@ -3,57 +3,39 @@
 {% set course_data = {
   'C': {
     'description': 'Values, functions, arrays, pointers, and memory.',
-    'category': 'Programming',
-    'source': 'assets/start/courses/c.webp',
-    'local': true
+    'category': 'Programming'
   },
   'Python': {
     'description': 'Control flow, collections, objects, and practical plotting.',
-    'category': 'Programming',
-    'source': 'assets/start/courses/python.webp',
-    'local': true
+    'category': 'Programming'
   },
   'DSA': {
     'description': 'Trees, graphs, sorting, search, and dynamic programming.',
-    'category': 'Algorithms',
-    'source': 'assets/start/courses/dsa.webp',
-    'local': true
+    'category': 'Algorithms'
   },
   'PC': {
     'description': 'Contest-ready templates for strings, graphs, flow, mathematics, and data structures.',
-    'category': 'Algorithms',
-    'source': 'assets/start/courses/pc.webp',
-    'local': true
+    'category': 'Algorithms'
   },
   'DLD': {
     'description': 'Gates, Boolean algebra, combinational logic, and sequential circuits.',
-    'category': 'Hardware',
-    'source': 'assets/start/devday/realtime.jpg',
-    'local': true
+    'category': 'Hardware'
   },
   'DBS': {
     'description': 'Relational models, SQL, storage, indexing, buffering, and relational algebra.',
-    'category': 'Data',
-    'source': 'assets/start/courses/dbs.webp',
-    'local': true
+    'category': 'Data'
   },
   'COA': {
     'description': 'Numbers, instructions, memory, processors, and pipelines as one working system.',
-    'category': 'Architecture',
-    'source': 'assets/start/courses/coa.webp',
-    'local': true
+    'category': 'Architecture'
   },
   'Compilers': {
     'description': 'From source text to tokens, syntax, intermediate forms, and executable behavior.',
-    'category': 'Language systems',
-    'source': 'assets/start/courses/compilers.webp',
-    'local': true
+    'category': 'Language systems'
   },
   'ML&DL': {
     'description': 'Learning algorithms, neural networks, generative models, and the tools used to build them.',
-    'category': 'Artificial intelligence',
-    'source': 'assets/start/courses/mldl.webp',
-    'local': true
+    'category': 'Artificial intelligence'
   },
   'ML': {
     'description': 'Supervised and unsupervised learning, core algorithms, and practical model building.',
@@ -68,24 +50,6 @@
     'local': true
   }
 } %}
-
-{% set fallback_media = [
-  {'source': 'assets/start/fallback/cyber-capabilities.webp', 'local': true},
-  {'source': 'assets/start/fallback/math-breakthroughs.webp', 'local': true},
-  {'source': 'assets/start/fallback/performance-frontier.webp', 'local': true},
-  {'source': 'assets/start/fallback/safety-alignment.webp', 'local': true},
-  {'source': 'assets/start/fallback/safety-gradient.webp', 'local': true},
-  {'source': 'assets/start/fallback/reasoning.webp', 'local': true},
-  {'source': 'assets/start/fallback/residency-math-grid.webp', 'local': true},
-  {'source': 'assets/start/fallback/residency-neurons.webp', 'local': true},
-  {'source': 'assets/start/fallback/residency-pink-field.webp', 'local': true},
-  {'source': 'assets/start/fallback/residency-pastel.webp', 'local': true},
-  {'source': 'assets/start/fallback/research-dawn.webp', 'local': true},
-  {'source': 'assets/start/fallback/research-transcribe.webp', 'local': true},
-  {'source': 'assets/start/fallback/signals-gradient.webp', 'local': true},
-  {'source': 'assets/start/devday/codex-use-cases.webp', 'local': true},
-  {'source': 'assets/start/devday/showcase.webp', 'local': true}
-] %}
 
 {% macro arrow() -%}
 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -109,14 +73,9 @@
 {% macro course_details(item, index) -%}
   {%- set stats = namespace(count=0, url='') -%}
   {{- collect_pages(item, stats) -}}
-  {%- set short_title = config.extra.start_course_short_names.get(item.title, item.title) -%}
-  {%- set info = course_data.get(short_title, {}) -%}
-  {%- set fallback = fallback_media[index % (fallback_media | length)] -%}
-  {%- set configured_source = info.get('source') -%}
-  {%- set source = configured_source or fallback.get('source') -%}
-  {%- set source_local = info.get('local', false) if configured_source else fallback.get('local', false) -%}
+  {%- set source = config.extra.start_course_images[item.title] -%}
   <a class="tm-start-subject" id="subject-{{ index + 1 }}" href="{{ stats.url | url }}">
-  <span class="tm-start-subject__media">{{ media(source, source_local) }}</span>
+  <span class="tm-start-subject__media">{{ media(source, true) }}</span>
   <span class="tm-start-subject__copy">
     <strong>{{ item.title }}</strong>
     <small><span>Updated {{ config.extra.start_course_dates.get(item.title, 'recently') }}</span><span>{{ stats.count }} {{ 'chapter' if stats.count == 1 else 'chapters' }}</span>{{ arrow() }}</small>
@@ -129,10 +88,10 @@
   {{- collect_pages(item, stats) -}}
   {%- set short_title = config.extra.start_course_short_names.get(item.title, item.title) -%}
   {%- set info = course_data.get(short_title, {}) -%}
-  {%- set fallback = fallback_media[index % (fallback_media | length)] -%}
+  {%- set fallback = config.extra.start_course_images.get(item.title) -%}
   {%- set configured_source = info.get('source') -%}
-  {%- set source = configured_source or fallback.get('source') -%}
-  {%- set source_local = info.get('local', false) if configured_source else fallback.get('local', false) -%}
+  {%- set source = configured_source or fallback -%}
+  {%- set source_local = info.get('local', false) if configured_source else true -%}
   <a{% if lead %} class="tm-start-featured__lead"{% endif %} href="{{ stats.url | url }}">
     <span class="tm-start-featured__media">
       {% if lead %}

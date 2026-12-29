@@ -1,5 +1,7 @@
 site_name: TechMind
-site_url: https://Gerard-Devlin.github.io/TechMind/
+# The Ask AI Worker allows this loopback origin.
+dev_addr: 127.0.0.1:8794
+site_url: &docs_url https://Gerard-Devlin.github.io/TechMind/
 repo_url: https://github.com/Gerard-Devlin/TechMind
 repo_name: Gerard-Devlin/TechMind
 # 自定义页脚文本
@@ -148,6 +150,7 @@ markdown_extensions:
 extra:
   # Public Ask AI settings only; the DeepSeek key is a Cloudflare Worker secret.
   ask_ai:
+    docs_url: *docs_url
     endpoint: "https://techmind-ai.devl1n.workers.dev"
     site_key: "0x4AAAAAAFhIrcLQFQcb7rAi"
   social:
@@ -157,7 +160,7 @@ extra:
 
 # JavaScript 支持
 extra_javascript:
-  - path: javascripts/ask-ai.js?v=20261023-8
+  - path: javascripts/ask-ai.js?v=20261229-8
     type: module
   - javascripts/landing.js
   - path: javascripts/start.js?v=20261022-8
@@ -176,7 +179,7 @@ extra_javascript:
 
 # CSS 支持
 extra_css:
-  - stylesheets/ask-ai.css?v=20261023-6
+  - stylesheets/ask-ai.css?v=20261229-7
   - https://unpkg.com/katex@0/dist/katex.min.css
   - stylesheets/extra.css
   - stylesheets/landing.css

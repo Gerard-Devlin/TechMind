@@ -39,7 +39,7 @@ export function courseImagePath(value, baseURL, inventory = {}) {
   try { course = decodeURIComponent(path.split('/')[0]).toLowerCase().replace(/[^a-z0-9]/g, ''); }
   catch { return fallback; }
   const image = inventory[course];
-  return typeof image === 'string' && image.startsWith('assets/start/courses/') && !image.includes('..') && /^assets\/start\/courses\/[^/\\]+\.(?:webp|png|jpe?g|avif)$/i.test(image) ? image : fallback;
+  return typeof image === 'string' && !image.includes('..') && /^assets\/start\/(?:courses|fallback|devday)\/[a-zA-Z0-9_.-]+\.(?:webp|png|jpe?g|avif)$/i.test(image) ? image : fallback;
 }
 
 export function sourcePageTitle(title) {

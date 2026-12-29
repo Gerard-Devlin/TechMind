@@ -53,3 +53,10 @@ test('history is restricted to two completed turns', () => {
   const turns=Array.from({length:5},(_,i)=>({question:`q${i}`,answer:`a${i}`,complete:i!==4}));
   assert.deepEqual(requestHistory(turns),[{role:'user',content:'q2'},{role:'assistant',content:'a2'},{role:'user',content:'q3'},{role:'assistant',content:'a3'}]);
 });
+
+test('source thumbnails support the same local folders as the course catalog', () => {
+  const images = {os:'assets/start/fallback/residency-neurons.webp',dld:'assets/start/devday/realtime.jpg'};
+  assert.equal(courseImagePath(base+'OS/2%20、进程管理/#3_1',base,images),images.os);
+  assert.equal(courseImagePath(base+'DLD/1/',base,images),images.dld);
+  assert.equal(courseImagePath(base+'OS/',base,{os:'assets/start/fallback/../secret.jpg'}),'assets/start/fallback/signals-gradient.webp');
+});
