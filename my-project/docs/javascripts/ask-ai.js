@@ -1,12 +1,14 @@
 import { Marked, Renderer } from '../assets/vendor/ask-ai/marked.esm.js';
-import DOMPurify from '../assets/vendor/ask-ai/purify.es.mjs';
-import { courseImagePath, readEvents, requestHistory, sourcePageTitle, trustedDocURL, validatedNavigation, validatedSources } from './ask-ai-core.js?v=20261229-1';
+import DOMPurify from '../assets/vendor/ask-ai/purify.esm.mjs';
+import { courseImagePath, readEvents, requestHistory, sourcePageTitle, trustedDocURL, validatedNavigation, validatedSources } from './ask-ai-core.js?v=20261230-1';
 
 const root = document.querySelector('[data-tm-ai-root]');
 if (root && !root.dataset.initialized) initialize(root);
 
 function initialize(root) {
   root.dataset.initialized = 'true';
+  const english = document.documentElement.lang === 'en';
+  const ui = (zh, en) => english ? en : zh;
   const $ = selector => root.querySelector(selector);
   const panel = $('.tm-ai__panel');
   const launcher = $('[data-ai-open]');
@@ -76,8 +78,8 @@ function initialize(root) {
   function setMode(mode) {
     selectedMode = ['answer', 'find', 'guide'].includes(mode) ? mode : 'answer';
     modeLabel.hidden = selectedMode === 'answer';
-    modeLabel.querySelector('span').textContent = selectedMode === 'find' ? '查找笔记' : '制定学习计划';
-    input.placeholder = selectedMode === 'find' ? '想查找哪个知识点？' : selectedMode === 'guide' ? '你想学什么？' : '输入问题，或追问这页笔记…';
+    modeLabel.querySelector('span').textContent = selectedMode === 'find' ? ui('查找笔记', 'Find notes') : ui('制定学习计划', 'Plan my studies');
+    input.placeholder = selectedMode === 'find' ? ui('想查找哪个知识点？', 'Which topic are you looking for?') : selectedMode === 'guide' ? ui('你想学什么？', 'What would you like to learn?') : ui('输入问题，或追问这页笔记…', 'Ask about this page or follow up…');
     input.setAttribute('aria-label', input.placeholder);
   }
 
@@ -248,7 +250,7 @@ function initialize(root) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'tm-ai__code-copy';
-      button.textContent = '复制代码';
+      button.textContent = ui('复制代码', 'Copy code');
       button.dataset.aiCopyCode = '';
       const language = block.querySelector('code')?.className.match(/language-([\w+#.-]+)/)?.[1];
       const label = document.createElement('span');
@@ -281,7 +283,7 @@ function initialize(root) {
     imageFrame.append(image); card.append(imageFrame);
     const content = document.createElement('div'); content.className = 'tm-ai__source-content';
     const label = document.createElement('small');
-    label.textContent = '相关笔记';
+    label.textContent = ui('相关笔记', 'Related notes');
     content.append(label, title);
     const arrow = document.createElement('span');
     arrow.textContent = '→';
@@ -315,12 +317,12 @@ function initialize(root) {
     const actions = turn.element.querySelector('[data-ai-actions]');
     actions.replaceChildren();
     if (!turn.answer || !turn.complete) return;
-    const copy = makeAction('复制回答', copyIcon, { aiCopy: '' });
-    const like = makeAction('有帮助（仅当前会话）', '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 5-7h1a2 2 0 0 1 2 2l-1 5h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', { aiVote: 'up' });
-    const dislike = makeAction('没帮助（仅当前会话）', '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g transform="rotate(180 12 12)"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 5-7h1a2 2 0 0 1 2 2l-1 5h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>', { aiVote: 'down' });
+    const copy = makeAction(ui('复制回答', 'Copy answer'), copyIcon, { aiCopy: '' });
+    const like = makeAction(ui('有帮助（仅当前会话）', 'Helpful'), '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 5-7h1a2 2 0 0 1 2 2l-1 5h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>', { aiVote: 'up' });
+    const dislike = makeAction(ui('没帮助（仅当前会话）', 'Not helpful'), '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g transform="rotate(180 12 12)"><path d="M7 10v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3Zm0 0 5-7h1a2 2 0 0 1 2 2l-1 5h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 1H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>', { aiVote: 'down' });
     like.setAttribute('aria-pressed', String(turn.vote === 'up'));
     dislike.setAttribute('aria-pressed', String(turn.vote === 'down'));
-    const regenerate = makeAction('重新生成', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-14-3M4 14a8 8 0 0 0 14 3"/></svg>', { aiRegenerate: '' });
+    const regenerate = makeAction(ui('重新生成', 'Regenerate'), '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-14-3M4 14a8 8 0 0 0 14 3"/></svg>', { aiRegenerate: '' });
     const note = document.createElement('span');
     note.className = 'tm-ai__action-note';
     actions.append(copy, like, dislike, regenerate, note);
@@ -354,8 +356,8 @@ function initialize(root) {
     function finish(result) {
       const seconds = ((performance.now() - start) / 1000).toFixed(1);
       details.classList.remove('is-running');
-      if (result === '完成') completeStep();
-      summary.textContent = result === '完成' ? `用时 ${seconds} 秒` : `${result} · ${seconds} 秒`;
+      if (result === 'done') completeStep();
+      summary.textContent = result === 'done' ? ui(`用时 ${seconds} 秒`, `Worked for ${seconds}s`) : `${result} · ${seconds}${ui(" 秒", "s")}`;
     }
     return { step, finish };
   }
@@ -414,7 +416,7 @@ function initialize(root) {
     signal.addEventListener('abort', stop, { once: true });
     return {
       push(text) {
-        if (turn.answer.length + pending.length + text.length > 64000) throw new Error('回答过长，已停止生成。');
+        if (turn.answer.length + pending.length + text.length > 64000) throw new Error(ui('回答过长，已停止生成。', 'Stopped because the answer was too long.'));
         pending += text;
         if (!timer) timer = setTimeout(tick, 16);
       },
@@ -494,10 +496,10 @@ function initialize(root) {
 
   async function submit(question = input.value.trim(), mode = selectedMode, retryTurn = null, regenerate = false) {
     if (controller || !question.trim()) return;
-    if (question.length > 2000) { setNotice('问题请控制在 2000 字以内。'); return; }
-    if (/\bsk-[a-zA-Z0-9_-]{20,}\b/.test(question)) { setNotice('请勿输入 API 密钥、密码等敏感信息。'); return; }
+    if (question.length > 2000) { setNotice(ui('问题请控制在 2000 字以内。', 'Keep your question under 2,000 characters.')); return; }
+    if (/\bsk-[a-zA-Z0-9_-]{20,}\b/.test(question)) { setNotice(ui('请勿输入 API 密钥、密码等敏感信息。', 'Please remove sensitive information such as API keys or passwords.')); return; }
     const endpoint = endpointURL();
-    if (!endpoint) { setNotice('Ask AI 尚未连接。请稍后重试。'); return; }
+    if (!endpoint) { setNotice(ui('Ask AI 尚未连接。请稍后重试。', 'Ask AI is offline. Please try again later.')); return; }
     const id = ++operation;
     const abort = new AbortController(); controller = abort;
     const history = requestHistory(retryTurn ? turns.slice(0, turns.indexOf(retryTurn)) : turns);
@@ -515,16 +517,19 @@ function initialize(root) {
     const stream = answerStream(turn, abort.signal);
     let done = false;
     try {
-      if (root.dataset.siteKey) progress.step('正在验证请求', '请求验证通过');
+      if (root.dataset.siteKey) progress.step(ui('正在验证请求', 'Verifying request'), ui('请求验证通过', 'Request verified'));
       const token = await verificationToken(abort.signal);
-      progress.step('思考中', '已收到服务响应');
+      progress.step(ui('思考中', 'Thinking'), ui('已收到服务响应', 'Response received'));
       const response = await fetch(endpoint, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, body: JSON.stringify({ question, mode, currentPage: currentPage(), history, clientId: clientID(), ...(token ? { turnstileToken: token } : {}) }), signal: abort.signal });
       if (!response.ok) {
         const retry = Number(response.headers.get('retry-after'));
-        const errors = { 429: `请求过于频繁。${Number.isFinite(retry) && retry > 0 ? `请在 ${Math.ceil(retry)} 秒后重试。` : '请稍后重试。'}`, 403: '验证失败，请重试。', 503: 'Ask AI 暂时不可用。请稍后重试。' };
-        throw new Error(errors[response.status] || '连接失败，请检查网络后重试。');
+        const limit = Number.isFinite(retry) && retry > 0
+          ? ui(`请求过于频繁。请在 ${Math.ceil(retry)} 秒后重试。`, `Too many requests. Try again in ${Math.ceil(retry)}s.`)
+          : ui('请求过于频繁。请稍后重试。', 'Too many requests. Try again later.');
+        const errors = { 429: limit, 403: ui('验证失败，请重试。', 'Verification failed. Please try again.'), 503: ui('Ask AI 暂时不可用。请稍后重试。', 'Ask AI is temporarily unavailable. Try again later.') };
+        throw new Error(errors[response.status] || ui('连接失败，请检查网络后重试。', 'Connection failed. Check your network and try again.'));
       }
-      if (!response.headers.get('content-type')?.includes('text/event-stream')) throw new Error('无法读取回答，请重试。');
+      if (!response.headers.get('content-type')?.includes('text/event-stream')) throw new Error(ui('无法读取回答，请重试。', 'Could not read the response. Please try again.'));
       for await (const event of readEvents(response.body)) {
         if (id !== operation) return;
         if (event.event === 'sources') {
@@ -537,25 +542,25 @@ function initialize(root) {
           const retrieval = event.data.retrieval;
           if (['hybrid', 'lexical'].includes(retrieval?.method)) turn.element.dataset.retrievalMethod = retrieval.method;
           if (typeof retrieval?.semanticExecuted === 'boolean') turn.element.dataset.semanticExecuted = String(retrieval.semanticExecuted);
-          if (retrieval?.unavailable) setNotice('笔记检索暂时不可用，仍可继续对话。');
-          else if (event.data.indexStale) setNotice('正在使用缓存索引，可能缺少最近更新的内容。');
-          if (turn.sources.length) progress.step(`找到 ${turn.sources.length} 条笔记来源`);
+          if (retrieval?.unavailable) setNotice(ui('笔记检索暂时不可用，仍可继续对话。', 'Note search is unavailable. You can keep chatting.'));
+          else if (event.data.indexStale) setNotice(ui('正在使用缓存索引，可能缺少最近更新的内容。', 'Cached search results may miss recent updates.'));
+          if (turn.sources.length) progress.step(ui(`找到 ${turn.sources.length} 条笔记来源`, `Sources found: ${turn.sources.length}`));
         } else if (event.event === 'delta' && typeof event.data.text === 'string') {
-          if (!turn.answer && event.data.text) progress.step('正在生成回答', '回答生成完毕');
+          if (!turn.answer && event.data.text) progress.step(ui('正在生成回答', 'Writing an answer'), ui('回答生成完毕', 'Answer ready'));
           stream.push(event.data.text);
         } else if (event.event === 'done') {
           done = true; turn.truncated = Boolean(event.data.truncated);
-        } else if (event.event === 'error') { throw new Error('回答中断，请重试。'); }
+        } else if (event.event === 'error') { throw new Error(ui('回答中断，请重试。', 'The response was interrupted. Please try again.')); }
       }
-      if (!done) throw new Error('连接中断，回答可能不完整。');
+      if (!done) throw new Error(ui('连接中断，回答可能不完整。', 'Connection lost. The answer may be incomplete.'));
       await stream.finish();
       abort.signal.throwIfAborted();
-      if (!turn.answer && !turn.sources.length) throw new Error('没有收到回答，请重试。');
+      if (!turn.answer && !turn.sources.length) throw new Error(ui('没有收到回答，请重试。', 'No answer received. Please try again.'));
       turn.complete = true;
-      progress.finish('完成');
+      progress.finish('done');
       status.hidden = true;
       renderSources(turn); renderActions(turn);
-      if (turn.truncated) { status.textContent = '回答已达长度上限，可以追问「继续」。'; status.hidden = false; }
+      if (turn.truncated) { status.textContent = ui('回答已达长度上限，可以追问「继续」。', 'Length limit reached. Ask me to continue.'); status.hidden = false; }
       save(); announce(turn.sources.length ? 'Response complete. Document sources are available.' : 'Response complete.');
       if (turn.navigation && turn.navigation !== currentPage()) {
         const target = prepareDocumentNavigation(turn.navigation);
@@ -563,14 +568,14 @@ function initialize(root) {
       }
     } catch (error) {
       if (id !== operation) return;
-      progress.finish(abort.signal.aborted ? '已停止' : '未完成');
+      progress.finish(abort.signal.aborted ? ui('已停止', 'Stopped') : ui('未完成', 'Incomplete'));
       stream.stop(); renderSources(turn);
       status.hidden = false;
-      if (abort.signal.aborted) { status.textContent = '已停止生成'; turn.complete = Boolean(turn.answer); renderActions(turn); announce('已停止生成'); }
+      if (abort.signal.aborted) { status.textContent = ui('已停止生成', 'Generation stopped'); turn.complete = Boolean(turn.answer); renderActions(turn); announce(ui('已停止生成', 'Generation stopped')); }
       else {
         status.classList.add('is-error');
-        status.textContent = error.message?.startsWith('verification') ? '验证服务暂时不可用，请检查网络后重试。' : error.message?.includes('fetch') || error.name === 'TypeError' ? '连接失败，请检查网络后重试。' : ['invalid_event','incomplete_event','stream_too_large','empty_stream'].includes(error.message) ? '无法读取回答，请重试。' : error.message;
-        const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'tm-ai__source-toggle'; retry.textContent = '重试'; retry.dataset.aiRetry = '';
+        status.textContent = error.message?.startsWith('verification') ? ui('验证服务暂时不可用，请检查网络后重试。', 'Verification unavailable. Check your network and try again.') : error.message?.includes('fetch') || error.name === 'TypeError' ? ui('连接失败，请检查网络后重试。', 'Connection failed. Check your network and try again.') : ['invalid_event','incomplete_event','stream_too_large','empty_stream'].includes(error.message) ? ui('无法读取回答，请重试。', 'Could not read the response. Please try again.') : error.message;
+        const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'tm-ai__source-toggle'; retry.textContent = ui('重试', 'Retry'); retry.dataset.aiRetry = '';
         turn.element.querySelector('[data-ai-actions]').append(retry);
         announce(status.textContent);
       }
@@ -603,13 +608,13 @@ function initialize(root) {
     const original = button.innerHTML;
     try {
       await navigator.clipboard.writeText(text);
-      if (label) button.textContent = '已复制';
+      if (label) button.textContent = ui('已复制', 'Copied');
       else button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>';
       button.classList.add('is-copied');
-      announce('已复制');
+      announce(ui('已复制', 'Copied'));
     } catch {
-      if (!label) return confirmAction(button, '复制失败，请手动复制');
-      button.textContent = '复制失败';
+      if (!label) return confirmAction(button, ui('复制失败，请手动复制', 'Copy failed. Please copy manually.'));
+      button.textContent = ui('复制失败', 'Copy failed');
     }
     setTimeout(() => {
       if (!button.isConnected) return;
@@ -629,7 +634,7 @@ function initialize(root) {
     const turn = turns.find(item => item.element.contains(event.target));
     if (!turn) return;
     const code = event.target.closest('[data-ai-copy-code]');
-    if (code) return copyText(code.parentElement.querySelector('code')?.textContent || '', code, '复制代码');
+    if (code) return copyText(code.parentElement.querySelector('code')?.textContent || '', code, ui('复制代码', 'Copy code'));
     const copy = event.target.closest('[data-ai-copy]'); if (copy) return copyText(turn.answer, copy);
     const vote = event.target.closest('[data-ai-vote]');
     if (vote) {

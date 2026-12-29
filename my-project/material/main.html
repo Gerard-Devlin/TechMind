@@ -1,6 +1,17 @@
 <!-- Elements added to main will be displayed on all pages -->
 {% extends "base.html" %}
 
+{% set zh = config.theme.language == 'zh' %}
+{% set language_root = '' if zh else 'en/' %}
+{% from "partials/ui-language.html" import ui with context %}
+
+{% block content %}
+  {% if not zh and page and page.file.locale == 'zh' %}
+    <div class="tm-translation-notice">This chapter is currently available in Chinese.</div>
+  {% endif %}
+  {{ super() }}
+{% endblock %}
+
 {% block extrahead %}
   {{ super() }}
   <link rel="manifest" href="{{ 'manifest.webmanifest' | url }}">

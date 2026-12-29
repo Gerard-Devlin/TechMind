@@ -5,7 +5,7 @@ site_url: &docs_url https://Gerard-Devlin.github.io/TechMind/
 repo_url: https://github.com/Gerard-Devlin/TechMind
 repo_name: Gerard-Devlin/TechMind
 # 自定义页脚文本
-copyright: "Copyright © 2024 - 2026 Devlin"
+copyright: "Copyright © 2024 - 2027 Devlin"
 edit_uri: edit/master/my-project/docs/
 theme:
   name: material
@@ -63,6 +63,127 @@ theme:
 
 # 插件支持
 plugins:
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      # Our instant-navigation header handles switching. Material otherwise
+      # treats each alternate chapter URL as a separate site with a sitemap.
+      reconfigure_material: false
+      languages:
+        - locale: zh
+          name: 简体中文
+          theme: {language: zh}
+          nav_translations:
+            Home: 首页
+          default: true
+        - locale: en
+          name: English
+          theme: {language: en}
+          nav_translations:
+            "1 、入门": "1. Getting Started"
+            "2 、变量与运算符": "2. Variables and Operators"
+            "3 、判断语句": "3. Conditional Statements"
+            "4 、while循环": "4. while Loops"
+            "5 、for循环": "5. for Loops"
+            "6 、数据类型和运算": "6. Data Types and Arithmetic"
+            "7 、函数": "7. Functions"
+            "8 、数组": "8. Arrays"
+            "9 、指针": "9. Pointers"
+            "10 、字符串": "10. Strings"
+            "11 、结构体": "11. Structures"
+            "2 、控制语句": "2. Control Flow"
+            "3 、字符串": "3. Strings"
+            "4 、绘图": "4. Plotting"
+            "5 、列表": "5. Lists"
+            "6 、集合与字典": "6. Sets and Dictionaries"
+            "7 、面向对象": "7. Object-Oriented Programming"
+            "1 、概述": "1. Overview"
+            "2 、输入输出": "2. Input and Output"
+            "3 、链表": "3. Linked Lists"
+            "4 、队列": "4. Queues"
+            "5 、栈": "5. Stacks"
+            "6 、二叉树": "6. Binary Trees"
+            "平衡二叉树": "Balanced Binary Trees"
+            "红黑树": "Red-Black Trees"
+            "霍夫曼树": "Huffman Trees"
+            "7 、并查集": "7. Disjoint Sets"
+            "8 、排序": "8. Sorting"
+            "拓扑排序": "Topological Sorting"
+            "9 、排列": "9. Permutations"
+            "10 、前缀和": "10. Prefix Sums"
+            "11 、差分数组": "11. Difference Arrays"
+            "12 、二分": "12. Binary Search"
+            "13 、DFS": "13. DFS"
+            "14 、BFS": "14. BFS"
+            "15 、数论": "15. Number Theory"
+            "16 、贪心": "16. Greedy Algorithms"
+            "17 、动态规划": "17. Dynamic Programming"
+            "18 、图": "18. Graphs"
+            "图的存储": "Graph Representations"
+            "图的遍历": "Graph Traversal"
+            "最短路算法": "Shortest Paths"
+            "19 、最小生成树": "19. Minimum Spanning Trees"
+            "20 、散列查找": "20. Hash Tables"
+            "21 、双指针": "21. Two Pointers"
+            "1 、常用模板": "1. Common Templates"
+            "2 、字符串算法": "2. String Algorithms"
+            "3 、图论": "3. Graph Theory"
+            "4 、网络流": "4. Network Flow"
+            "5 、数学": "5. Mathematics"
+            "6 、数据结构": "6. Data Structures"
+            "1 、数字逻辑基础": "1. Digital Logic Fundamentals"
+            "2 、组合逻辑电路": "2. Combinational Circuits"
+            "3 、触发器": "3. Flip-Flops"
+            "4 、时序逻辑电路": "4. Sequential Circuits"
+            "5 、常用集成时序逻辑器件": "5. Common Sequential Logic ICs"
+            "6 、集成逻辑门": "6. Integrated Logic Gates"
+            "1 、关系模型与SQL": "1. The Relational Model and SQL"
+            "2 、存储与索引": "2. Storage and Indexing"
+            "3 、缓冲区管理": "3. Buffer Management"
+            "4 、关系代数": "4. Relational Algebra"
+            "0 、计算机系统概述": "0. Computer Systems Overview"
+            "1 、数字表示": "1. Number Representation"
+            "2 、C语言与内存": "2. C and Memory"
+            "3 、RISC-V汇编语言": "3. RISC-V Assembly"
+            "汇编基础": "Assembly Basics"
+            "函数调用": "Function Calls"
+            "指令表示": "Instruction Encoding"
+            "4 、存储器": "4. Memory"
+            "5 、指令系统": "5. Instruction Sets"
+            "6 、中央处理器": "6. The CPU"
+            "7 、指令流水线": "7. Instruction Pipelining"
+            "1 、引论": "1. Introduction"
+            "2 、进程管理": "2. Process Management"
+            "3 、处理机调度与死锁": "3. CPU Scheduling and Deadlocks"
+            "4 、存储器管理": "4. Memory Management"
+            "5 、设备管理": "5. Device Management"
+            "6 、文件管理": "6. File Management"
+            "7 、操作系统接口": "7. Operating System Interfaces"
+            "8 、Linux 操作系统": "8. The Linux Operating System"
+            "1 、编译器简介": "1. Introduction to Compilers"
+            "2 、词法分析": "2. Lexical Analysis"
+            "3 、基础算法": "3. Basic Algorithms"
+            "4 、语法分析": "4. Syntax Analysis"
+            "1 、WebGL 编程": "1. WebGL Programming"
+            "2 、光栅式图形系统": "2. Raster Graphics Systems"
+            "3 、几何变换": "3. Geometric Transformations"
+            "4 、三维模型表示": "4. 3D Model Representation"
+            "1 、监督学习": "1. Supervised Learning"
+            "2 、基础算法": "2. Basic Algorithms"
+            "3 、无监督学习": "3. Unsupervised Learning"
+            "2 、网络无法训练怎么办？": "2. When a Network Won’t Train"
+            "3 、图像作为输入": "3. Images as Input"
+            "4 、序列作为输入": "4. Sequences as Input"
+            "5 、Seq2seq": "5. Seq2seq"
+            "6 、生成": "6. Generation"
+            "7 、自监督式学习": "7. Self-Supervised Learning"
+            "8 、自编码器": "8. Autoencoders"
+            "1 、VLLM效率基础": "1. VLLM Efficiency Basics"
+            "2 、VisionZip": "2. VisionZip"
+            "3 、PruneVid": "3. PruneVid"
+            "4 、FastVID": "4. FastVID"
+            "5 、HoliTom": "5. HoliTom"
+            "6 、FlashVID": "6. FlashVID"
   - tags
   - search:
       pipeline:
@@ -156,13 +277,18 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/Gerard-Devlin
+      name: GitHub
+    - icon: fontawesome/brands/linkedin
+      link: https://www.linkedin.com/in/xuyouwen/
+      name: LinkedIn
   generator: false
 
 # JavaScript 支持
 extra_javascript:
-  - path: javascripts/ask-ai.js?v=20261229-8
+  - javascripts/language.js
+  - path: javascripts/ask-ai.js?v=20261230-1
     type: module
-  - javascripts/landing.js?v=20261229-11
+  - javascripts/landing.js?v=20261230-1
   - path: javascripts/start.js?v=20261022-8
     type: module
   - path: javascripts/footer-wordmark.js?v=20261022-2
@@ -182,12 +308,12 @@ extra_css:
   - stylesheets/ask-ai.css?v=20261229-7
   - https://unpkg.com/katex@0/dist/katex.min.css
   - stylesheets/extra.css
-  - stylesheets/landing.css?v=20261229-11
+  - stylesheets/landing.css?v=20261230-3
   - stylesheets/start.css?v=20261023-1
   - stylesheets/footer-wordmark.css?v=20261022-2
-  - stylesheets/toc.css
+  - stylesheets/toc.css?v=20261230-1
   - stylesheets/search.css
-  - stylesheets/header.css?v=20261022-8
+  - stylesheets/header.css?v=20261230-3
   - stylesheets/mobile-nav.css?v=20261022-8
 
 
@@ -290,9 +416,9 @@ nav:
       - 1 、数字表示: COA/1 、数字表示.md
       - 2 、C语言与内存: COA/2 、C语言与内存.md
       - 3 、RISC-V汇编语言:
-          - COA/3 、RISC-V汇编语言/汇编基础.md
-          - COA/3 、RISC-V汇编语言/函数调用.md
-          - COA/3 、RISC-V汇编语言/指令表示.md
+          - 汇编基础: COA/3 、RISC-V汇编语言/汇编基础.md
+          - 函数调用: COA/3 、RISC-V汇编语言/函数调用.md
+          - 指令表示: COA/3 、RISC-V汇编语言/指令表示.md
       - 4 、存储器: COA/4 、存储器.md
       - 5 、指令系统: COA/5 、指令系统.md
       - 6 、中央处理器: COA/6 、中央处理器.md

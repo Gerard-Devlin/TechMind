@@ -15,9 +15,17 @@
     const behavior = () => reduced.matches ? 'instant' : 'smooth';
     const clamp = (n, min = 0, max = 1) => Math.min(max, Math.max(min, n));
 
+    const zh = document.documentElement.lang === 'zh';
     const headline = home.querySelector('[data-tm-headline]');
     if (headline) {
-      const variants = [
+      const variants = zh ? [
+        { lead: '别再死记硬背。', start: '多想', end: '一步。', highlight: 'start' },
+        { lead: '读懂机器。', start: '写下', end: '未来。', highlight: 'end' },
+        { lead: '从代码出发。', start: '往深处', end: '走。', highlight: 'start' },
+        { lead: '打好基础。', start: '动手', end: '创造。', highlight: 'end' },
+        { lead: '用得熟练。', start: '也要懂', end: '原理。', highlight: 'start' },
+        { lead: '深入底层。', start: '看懂', end: '系统。', highlight: 'start' }
+      ] : [
         { lead: 'Stop memorizing.', start: 'Think ', end: 'deeper.', highlight: 'start' },
         { lead: 'Learn the machine.', start: 'Shape the ', end: 'future.', highlight: 'end' },
         { lead: 'Code is only the start.', start: 'Go ', end: 'beyond.', highlight: 'start' },
@@ -63,12 +71,13 @@
       const pin = section.querySelector('.tm-intro__pin');
       const stickers = [...section.querySelectorAll('[data-tm-sticker]')];
       const text = reveal.textContent;
-      const words = text.trim().split(/\s+/).map(word => {
+      const tokens = zh ? text.match(/[a-zA-Z]+|./gu) : text.trim().split(/\s+/);
+      const words = tokens.map(word => {
         const span = document.createElement('span');
         span.textContent = word;
         return span;
       });
-      reveal.replaceChildren(...words.flatMap((word, i) => i ? [' ', word] : [word]));
+      reveal.replaceChildren(...words.flatMap((word, i) => !zh && i ? [' ', word] : [word]));
       let frame = 0;
       function paintWords() {
         frame = 0;

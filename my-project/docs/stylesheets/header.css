@@ -221,3 +221,80 @@
   .md-header { height: 64px; }
   .md-header .md-header__inner { height: 64px; min-height: 64px; padding-inline: 32px 20px; }
 }
+
+.tm-language {
+  position: relative;
+  flex: none;
+  margin-right: 10px;
+  font: 500 14px/20px "TechMind Geist", var(--md-text-font-family);
+}
+.tm-language summary, .tm-language a {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tm-language summary { width: 34px; height: 34px; justify-content: center; list-style: none; }
+.tm-language summary::-webkit-details-marker { display: none; }
+.tm-language > div {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 158px;
+  padding: 5px;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 14px;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  box-shadow: 0 6px 24px #0002;
+}
+.tm-language a { padding: 10px 12px; justify-content: space-between; }
+.tm-language a:not([aria-current]) svg { visibility: hidden; }
+.tm-language :is(summary,a):hover, .tm-language[open] summary { background: var(--md-code-bg-color); }
+@media (min-width: 76.25em) {
+  body.tm-ai-open .tm-header-nav { overflow-x: auto; scrollbar-width: none; }
+  body.tm-ai-open .tm-header-nav__link { padding-inline: 3px; font-size: 13px; }
+  body.tm-ai-open .md-header .md-header__inner { padding-inline: 12px; }
+}
+.tm-language :focus-visible { outline: 1px solid currentColor; }
+.md-header:has(.tm-language[open]) { transform: none; }
+@media (max-width: 76.234375em) {
+  .tm-language { order: 2; margin: 0; }
+  .tm-language summary { width: 40px; height: 40px; }
+  .tm-language > div { right: min(0px, 100vw - 340px); }
+}
+@media (min-width: 76.25em) and (max-width: 84em) {
+  .md-header .tm-header-nav { margin-inline: 6px; }
+  .md-header .tm-header-nav__link { padding-inline: 4px; }
+}
+.tm-translation-notice {
+  color: var(--md-default-fg-color--light);
+  font-size: .72rem;
+  margin: 0 0 1rem;
+}
+
+
+.md-footer__inner:has(.tm-course-complete) { align-items: center; }
+.md-footer__inner:has(.tm-course-complete) .md-footer__link--prev {
+  align-items: center;
+  margin-block: 0;
+  padding-block: .6rem;
+}
+.md-footer__inner:has(.tm-course-complete) .md-footer__title { margin-bottom: 0; }
+
+/* Keep the course name readable even when the previous chapter is long. */
+.tm-course-complete {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin: 1rem 0 1rem auto;
+  padding: .4rem .8rem;
+  max-width: 58%;
+  font-size: .9rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.tm-course-complete .md-icon { flex: none; }
+@media (max-width: 44.984375em) {
+  .tm-course-complete { max-width: none; font-size: .82rem; }
+}

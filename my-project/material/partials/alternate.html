@@ -1,0 +1,18 @@
+<details class="tm-language">
+  <summary aria-label="{{ lang.t('select.language') }}">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4" ry="9.25"/><path d="M3 12h18"/>
+    </svg>
+  </summary>
+  <div>
+    {% set route = (page.url or '').removeprefix(language_root) if page else '' %}
+    {% for code, name in [('zh', '简体中文'), ('en', 'English')] %}
+      {% set target = (('en/' if code == 'en' else '') ~ route) or '.' %}
+      <a href="{{ target | url }}" hreflang="{{ code }}" lang="{{ code }}"
+         {% if code == config.theme.language %}aria-current="true"{% endif %}>
+        {{ name }}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
+      </a>
+    {% endfor %}
+  </div>
+</details>

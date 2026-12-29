@@ -5,7 +5,7 @@
 {%- endmacro %}
 
 {% macro course(title, description, target, art, image, label) -%}
-<a class="tm-card" href="{{ target | url }}">
+<a class="tm-card" href="{{ (language_root ~ target) | url }}">
   <div class="tm-card__body">
     <h3>{{ title }} {{ arrow() }}</h3>
     <p>{{ description }}</p>
@@ -37,17 +37,17 @@
     </div>
     <div class="tm-hero__copy">
       <h1 id="hero-title" data-tm-headline>
-        <span data-tm-headline-lead>Stop memorizing.</span>
-        <span class="tm-title-accent"><span data-tm-headline-accent-start>Think </span><span data-tm-headline-accent-end>deeper.</span></span>
+        <span data-tm-headline-lead>{{ ui('别再死记硬背。', 'Stop memorizing.') }}</span>
+        <span class="tm-title-accent"><span data-tm-headline-accent-start>{{ ui('多想', 'Think ') }}</span><span data-tm-headline-accent-end>{{ ui('一步。', 'deeper.') }}</span></span>
       </h1>
       <div class="tm-actions">
-        <a class="tm-pill tm-pill--primary" href="{{ 'start/' | url }}">Get Started {{ arrow() }}</a>
-        <a class="tm-text-link" href="#explore">Explore features {{ arrow() }}</a>
+        <a class="tm-pill tm-pill--primary" href="{{ (language_root ~ 'start/') | url }}">{{ ui('开始学习', 'Get Started') }} {{ arrow() }}</a>
+        <a class="tm-text-link" href="#explore">{{ ui('了解更多', 'Explore features') }} {{ arrow() }}</a>
       </div>
     </div>
   </section>
 
-  <section class="tm-showcase" aria-label="Understand, explore, and master computer science" data-tm-showcase>
+  <section class="tm-showcase" aria-label="{{ ui('理解、探索、掌握计算机科学', 'Understand, explore, and master computer science') }}" data-tm-showcase>
     <div class="tm-showcase__sticky">
       <div class="tm-showcase__art" aria-hidden="true">
         <div class="tm-showcase__frame tm-showcase__frame--intro is-active" data-tm-frame="0">
@@ -65,27 +65,27 @@
       </div>
       <div class="tm-showcase__steps">
         <div class="tm-showcase__step is-active" data-tm-step="0">
-          <button type="button" aria-expanded="true" aria-controls="tm-understand">Understand</button>
+          <button type="button" aria-expanded="true" aria-controls="tm-understand">{{ ui('理解', 'Understand') }}</button>
           <div class="tm-showcase__detail" id="tm-understand"><div>
-            <p><strong>Start with the basics.</strong></p>
-            <p>Master programming languages, data structures, and algorithms with easy-to-follow guides and practical examples.</p>
-            <a href="{{ 'start/#subjects' | url }}">Choose a topic {{ arrow() }}</a>
+            <p><strong>{{ ui('从基础开始。', 'Start with the basics.') }}</strong></p>
+            <p>{{ ui('跟着实例学编程，弄懂数据结构与算法。', 'Master programming languages, data structures, and algorithms with easy-to-follow guides and practical examples.') }}</p>
+            <a href="{{ (language_root ~ 'start/#subjects') | url }}">{{ ui('选择课程', 'Choose a topic') }} {{ arrow() }}</a>
           </div></div>
         </div>
         <div class="tm-showcase__step" data-tm-step="1">
-          <button type="button" aria-expanded="false" aria-controls="tm-explore">Explore</button>
+          <button type="button" aria-expanded="false" aria-controls="tm-explore">{{ ui('探索', 'Explore') }}</button>
           <div class="tm-showcase__detail" id="tm-explore" inert><div>
-            <p><strong>Discover the systems behind your code.</strong></p>
-            <p>From logic gates and database systems to modern computer architectures, explore how code becomes action.</p>
-            <a href="{{ 'COA/1%20、数字表示/' | url }}">Explore computer systems {{ arrow() }}</a>
+            <p><strong>{{ ui('代码背后，计算机在做什么？', 'Discover the systems behind your code.') }}</strong></p>
+            <p>{{ ui('从逻辑门、数据库到计算机体系结构，看看一行代码是怎么运行起来的。', 'From logic gates and database systems to modern computer architectures, explore how code becomes action.') }}</p>
+            <a href="{{ (language_root ~ 'COA/1%20、数字表示/') | url }}">{{ ui('探索计算机系统', 'Explore computer systems') }} {{ arrow() }}</a>
           </div></div>
         </div>
         <div class="tm-showcase__step" data-tm-step="2">
-          <button type="button" aria-expanded="false" aria-controls="tm-master">Master</button>
+          <button type="button" aria-expanded="false" aria-controls="tm-master">{{ ui('掌握', 'Master') }}</button>
           <div class="tm-showcase__detail" id="tm-master" inert><div>
-            <p><strong>Go from concepts to hands-on projects.</strong></p>
-            <p>Dive into machine learning, neural networks, and the tools that make AI accessible.</p>
-            <a href="{{ 'ML&DL/ML/1%20、监督学习/' | url }}">Discover machine learning {{ arrow() }}</a>
+            <p><strong>{{ ui('从理解原理到自己动手。', 'Go from concepts to hands-on projects.') }}</strong></p>
+            <p>{{ ui('学习机器学习与神经网络，试试构建模型的常用工具。', 'Dive into machine learning, neural networks, and the tools that make AI accessible.') }}</p>
+            <a href="{{ (language_root ~ 'ML&DL/ML/1%20、监督学习/') | url }}">{{ ui('了解机器学习', 'Discover machine learning') }} {{ arrow() }}</a>
           </div></div>
         </div>
       </div>
@@ -100,86 +100,78 @@
           <img class="tm-sticker tm-sticker--logic" data-tm-sticker="0.45" src="{{ 'assets/landing/stickers/logic-board.png' | url }}" alt="" width="360" height="360" loading="lazy" decoding="async">
           <img class="tm-sticker tm-sticker--brain" data-tm-sticker="0.72" src="{{ 'assets/landing/stickers/brain.png' | url }}" alt="" width="360" height="360" loading="lazy" decoding="async">
         </div>
-        <h2 id="explore-title">Introducing TechMind</h2>
-        <p data-tm-reveal>TechMind makes computer science visual and connected. Unpack every layer of the stack – from logic gates and operating systems to compilers, graphics, and deep learning – with the clarity of a living map.</p>
+        <h2 id="explore-title">{{ ui('关于 TechMind', 'Introducing TechMind') }}</h2>
+        <p data-tm-reveal>{{ ui('在 TechMind，从写下第一行代码开始。编译器如何把它变成指令？操作系统如何让程序跑起来？计算机又是怎么从数据中学习的？', 'Start with a line of code on TechMind. How does a compiler turn it into instructions? How does an operating system run your program? And how do computers learn from data?') }}</p>
       </div>
     </div>
   </section>
 
   <section class="tm-topic" id="programming" aria-labelledby="programming-title">
     <div class="tm-section-heading">
-      <h2 id="programming-title">Programming &amp; algorithms</h2>
-      <p>Start with the basics. Build your foundation in programming, data structures, and algorithms.</p>
+      <h2 id="programming-title">{{ ui('编程与算法', 'Programming &amp; algorithms') }}</h2>
+      <p>{{ ui('从第一行代码开始，学会用数据结构和算法解决问题。', 'Start with the basics. Build your foundation in programming, data structures, and algorithms.') }}</p>
     </div>
     <div class="tm-grid tm-grid--three">
-      {{ course('C', 'Master the essentials of C language and build your foundation in programming with easy-to-follow guides.', 'C/1%20、入门/', 'code', 'assets/landing/overview-code.webp', 'Programming · Fundamentals') }}
-      {{ course('Python', 'Kickstart your programming journey by mastering Python basics with step-by-step guides.', 'Python/1%20、入门/', 'python', 'assets/landing/pastel-sky.webp', 'Programming · Step-by-step guides') }}
-      {{ course('Data Structure', 'Unlock the secrets of efficient algorithms and data management through practical examples and tutorials.', 'DSA/1%20、概述/', 'ascii', 'assets/landing/overview-ascii.webp', 'Algorithms · Practical examples') }}
+      {{ course('C', ui('跟着示例学会变量、函数、数组和指针，打好 C 语言基础。', 'Master the essentials of C language and build your foundation in programming with easy-to-follow guides.'), 'C/1%20、入门/', 'code', 'assets/landing/overview-code.webp', ui('编程 · 基础', 'Programming · Fundamentals')) }}
+      {{ course('Python', ui('从基础语法开始，逐步写出自己的 Python 程序。', 'Kickstart your programming journey by mastering Python basics with step-by-step guides.'), 'Python/1%20、入门/', 'python', 'assets/landing/pastel-sky.webp', ui('编程 · 入门', 'Programming · Step-by-step guides')) }}
+      {{ course(ui('数据结构', 'Data Structure'), ui('通过实例学习数据组织方法和高效算法。', 'Unlock the secrets of efficient algorithms and data management through practical examples and tutorials.'), 'DSA/1%20、概述/', 'ascii', 'assets/landing/overview-ascii.webp', ui('算法 · 实例', 'Algorithms · Practical examples')) }}
     </div>
   </section>
 
   <section class="tm-topic tm-systems" id="systems" aria-labelledby="systems-title" data-tm-carousel>
     <div class="tm-section-heading">
-      <h2 id="systems-title">Inside the computer</h2>
-      <p>From logic gates to modern architectures. Explore how code becomes action.</p>
+      <h2 id="systems-title">{{ ui('走进计算机', 'Inside the computer') }}</h2>
+      <p>{{ ui('从逻辑门到现代体系结构，看看代码是怎样执行的。', 'From logic gates to modern architectures. Explore how code becomes action.') }}</p>
     </div>
-    <div class="tm-carousel__controls" aria-label="Browse computer systems">
-      <button type="button" data-tm-prev aria-label="Previous courses" aria-controls="systems-cards" disabled><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button type="button" data-tm-next aria-label="Next courses" aria-controls="systems-cards"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="tm-carousel__controls" aria-label="{{ ui('浏览计算机系统课程', 'Browse computer systems') }}">
+      <button type="button" data-tm-prev aria-label="{{ ui('上一组课程', 'Previous courses') }}" aria-controls="systems-cards" disabled><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" data-tm-next aria-label="{{ ui('下一组课程', 'Next courses') }}" aria-controls="systems-cards"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <div class="tm-carousel__track" id="systems-cards" tabindex="0" role="region" aria-label="Computer systems courses" aria-roledescription="carousel">
-      {{ course('Digital Logic & Design', 'Explore the fundamental building blocks of digital systems, from logic gates to complex circuits.', 'DLD/1%20、数字逻辑基础/', 'work', 'assets/landing/overview-work.webp', 'Systems · Logic & circuits') }}
-      {{ course('Database Systems', 'Learn how data is organized, stored, and queried using relational models, SQL, and modern database architectures.', 'DBS/1%20、关系模型与SQL/', 'code', 'assets/landing/overview-code.webp', 'Systems · Data & SQL') }}
-      {{ course('Computer Organization and Architecture', 'This journey into computer architecture unveils how code becomes action.', 'COA/1%20、数字表示/', 'voice', 'assets/landing/overview-voice.webp', 'Systems · Computer architecture') }}
-      {{ course('Compilers', 'From source code to execution. Explore compiler fundamentals, lexical analysis, and the algorithms behind them.', 'Compilers/1%20、编译器简介/', 'health', 'assets/landing/overview-health.webp', 'Systems · Compilers') }}
+    <div class="tm-carousel__track" id="systems-cards" tabindex="0" role="region" aria-label="{{ ui('计算机系统课程', 'Computer systems courses') }}" aria-roledescription="carousel">
+      {{ course(ui('数字逻辑设计', 'Digital Logic & Design'), ui('从逻辑门到复杂电路，理解数字系统的基本构件。', 'Explore the fundamental building blocks of digital systems, from logic gates to complex circuits.'), 'DLD/1%20、数字逻辑基础/', 'work', 'assets/landing/overview-work.webp', ui('系统 · 逻辑与电路', 'Systems · Logic & circuits')) }}
+      {{ course(ui('数据库系统', 'Database Systems'), ui('从关系模型、SQL 到数据库架构，看看数据如何存储和查询。', 'Learn how data is organized, stored, and queried using relational models, SQL, and modern database architectures.'), 'DBS/1%20、关系模型与SQL/', 'code', 'assets/landing/overview-code.webp', ui('系统 · 数据与 SQL', 'Systems · Data & SQL')) }}
+      {{ course(ui('计算机组成与体系结构', 'Computer Organization and Architecture'), ui('理解一条指令如何经过处理器和内存，变成实际操作。', 'This journey into computer architecture unveils how code becomes action.'), 'COA/1%20、数字表示/', 'voice', 'assets/landing/overview-voice.webp', ui('系统 · 体系结构', 'Systems · Computer architecture')) }}
+      {{ course(ui('编译原理', 'Compilers'), ui('从源码到程序，学习词法分析、语法分析和编译算法。', 'From source code to execution. Explore compiler fundamentals, lexical analysis, and the algorithms behind them.'), 'Compilers/1%20、编译器简介/', 'health', 'assets/landing/overview-health.webp', ui('系统 · 编译器', 'Systems · Compilers')) }}
     </div>
   </section>
 
   <section class="tm-topic" id="machine-learning" aria-labelledby="ml-title">
     <div class="tm-section-heading">
-      <h2 id="ml-title">Machine learning &amp; beyond</h2>
-      <p>Discover the power of AI and ML concepts with clear explanations and hands-on projects.</p>
+      <h2 id="ml-title">{{ ui('机器学习与人工智能', 'Machine learning &amp; beyond') }}</h2>
+      <p>{{ ui('通过实例理解机器学习的基本原理，再动手做一个项目。', 'Discover the power of AI and ML concepts with clear explanations and hands-on projects.') }}</p>
     </div>
     <div class="tm-grid tm-grid--two">
-      {{ course('Machine Learning', 'Dive into supervised learning, fundamental algorithms, and unsupervised learning.', 'ML&DL/ML/1%20、监督学习/', 'ml', 'assets/landing/research-hero.webp', 'AI · Concepts & applications') }}
-      {{ course('Deep Learning', 'Explore neural networks, image and sequence models, generative learning, and autoencoders.', 'ML&DL/DL/1%20、概述/', 'dl', 'assets/landing/pastel-sky.webp', 'AI · Neural networks') }}
+      {{ course(ui('机器学习', 'Machine Learning'), ui('从监督学习到无监督学习，理解常用算法。', 'Dive into supervised learning, fundamental algorithms, and unsupervised learning.'), 'ML&DL/ML/1%20、监督学习/', 'ml', 'assets/landing/research-hero.webp', ui('人工智能 · 原理与应用', 'AI · Concepts & applications')) }}
+      {{ course(ui('深度学习', 'Deep Learning'), ui('探索神经网络、图像与序列模型、生成式学习和自编码器。', 'Explore neural networks, image and sequence models, generative learning, and autoencoders.'), 'ML&DL/DL/1%20、概述/', 'dl', 'assets/landing/pastel-sky.webp', ui('人工智能 · 神经网络', 'AI · Neural networks')) }}
     </div>
     <div class="tm-toolkit" aria-label="Machine learning tools">
-      <span>Learn with the right tools</span>
+      <span>{{ ui('常用学习工具', 'Learn with the right tools') }}</span>
       <div>
-        <a href="{{ 'ML&DL/Tool/PyTorch/' | url }}">PyTorch {{ arrow() }}</a>
-        <a href="{{ 'ML&DL/Tool/NumPy/' | url }}">NumPy {{ arrow() }}</a>
-        <a href="{{ 'ML&DL/Tool/Matplotlib/' | url }}">Matplotlib {{ arrow() }}</a>
-        <a href="{{ 'ML&DL/Tool/Colab/' | url }}">Colab {{ arrow() }}</a>
+        <a href="{{ (language_root ~ 'ML&DL/Tool/PyTorch/') | url }}">PyTorch {{ arrow() }}</a>
+        <a href="{{ (language_root ~ 'ML&DL/Tool/NumPy/') | url }}">NumPy {{ arrow() }}</a>
+        <a href="{{ (language_root ~ 'ML&DL/Tool/Matplotlib/') | url }}">Matplotlib {{ arrow() }}</a>
+        <a href="{{ (language_root ~ 'ML&DL/Tool/Colab/') | url }}">Colab {{ arrow() }}</a>
       </div>
     </div>
   </section>
 
   <section class="tm-about tm-narrow" id="about" aria-labelledby="about-title">
-    <p class="tm-eyebrow">About TechMind</p>
-    <h2 id="about-title">A CS Beginner Guide</h2>
-    <p>This website offers comprehensive notes covering everything from course overviews, <a href="{{ 'C/1%20、入门/' | url }}">basic programming languages</a>, and <a href="{{ 'DSA/1%20、概述/' | url }}">complex data structures</a>, to the intriguing realms of <a href="{{ 'ML&DL/DL/1%20、概述/' | url }}">deep learning and neural networks</a>. You won't just learn through theory; by engaging in practical labs, you can dive deep into the core of computer science and ultimately become a pro.</p>
+    <p class="tm-eyebrow">{{ ui('关于 TechMind', 'About TechMind') }}</p>
+    <h2 id="about-title">{{ ui('计算机科学入门指南', 'A CS Beginner Guide') }}</h2>
+    <p>{{ ui('这里的笔记从', 'This website offers comprehensive notes covering everything from course overviews, ') }}<a href="{{ (language_root ~ 'C/1%20、入门/') | url }}">{{ ui('编程语言基础', 'basic programming languages') }}</a>{{ ui("、", ", and ") }}<a href="{{ (language_root ~ 'DSA/1%20、概述/') | url }}">{{ ui('复杂数据结构', 'complex data structures') }}</a>{{ ui("，一直讲到", ", to the intriguing realms of ") }}<a href="{{ (language_root ~ 'ML&DL/DL/1%20、概述/') | url }}">{{ ui('深度学习与神经网络', 'deep learning and neural networks') }}</a>{% if zh %}。每学完一个概念，都可以用实验验证自己的理解。{% else %}. You won't just learn through theory; by engaging in practical labs, you can dive deep into the core of computer science and ultimately become a pro.{% endif %}</p>
     <div class="tm-learning-paths">
-      <a href="{{ 'C/1%20、入门/' | url }}"><span><strong>Start with the basics</strong><small>Variables, loops, functions, and your first program.</small></span>{{ arrow() }}</a>
-      <a href="{{ 'DSA/1%20、概述/' | url }}"><span><strong>Explore advanced topics</strong><small>Data structures, algorithms, and the systems behind your code.</small></span>{{ arrow() }}</a>
-      <a href="{{ 'ML&DL/ML/1%20、监督学习/' | url }}"><span><strong>Machine learning and AI</strong><small>From fundamental concepts to neural networks and hands-on tools.</small></span>{{ arrow() }}</a>
+      <a href="{{ (language_root ~ 'C/1%20、入门/') | url }}"><span><strong>{{ ui('从基础开始', 'Start with the basics') }}</strong><small>{{ ui('变量、循环、函数，以及你的第一个程序。', 'Variables, loops, functions, and your first program.') }}</small></span>{{ arrow() }}</a>
+      <a href="{{ (language_root ~ 'DSA/1%20、概述/') | url }}"><span><strong>{{ ui('深入学习', 'Explore advanced topics') }}</strong><small>{{ ui('数据结构、算法和代码背后的计算机系统。', 'Data structures, algorithms, and the systems behind your code.') }}</small></span>{{ arrow() }}</a>
+      <a href="{{ (language_root ~ 'ML&DL/ML/1%20、监督学习/') | url }}"><span><strong>{{ ui('机器学习与人工智能', 'Machine learning and AI') }}</strong><small>{{ ui('从基本概念到神经网络和实践工具。', 'From fundamental concepts to neural networks and hands-on tools.') }}</small></span>{{ arrow() }}</a>
     </div>
   </section>
 
   <section class="tm-cta" aria-labelledby="cta-title">
-    <h2 id="cta-title">Understand. Explore. Master.</h2>
-    <a class="tm-pill" href="{{ 'start/' | url }}">Choose your topic {{ arrow() }}</a>
+    <h2 id="cta-title">{{ ui('理解，探索，掌握。', 'Understand. Explore. Master.') }}</h2>
+    <a class="tm-pill" href="{{ (language_root ~ 'start/') | url }}">{{ ui('选择课程', 'Choose your topic') }} {{ arrow() }}</a>
   </section>
 
-  <footer class="tm-footer">
-    <div class="tm-footer__links">
-      <div><h2>Programming</h2><a href="{{ 'C/1%20、入门/' | url }}">C</a><a href="{{ 'Python/1%20、入门/' | url }}">Python</a><a href="{{ 'DSA/1%20、概述/' | url }}">Data Structure</a><a href="{{ 'PC/1%20、常用模板/' | url }}">Competitive Programming</a></div>
-      <div><h2>Computer systems</h2><a href="{{ 'DLD/1%20、数字逻辑基础/' | url }}">Digital Logic &amp; Design</a><a href="{{ 'DBS/1%20、关系模型与SQL/' | url }}">Database Systems</a><a href="{{ 'COA/1%20、数字表示/' | url }}">Computer Organization and Architecture</a><a href="{{ 'Compilers/1%20、编译器简介/' | url }}">Compilers</a></div>
-      <div><h2>Machine learning</h2><a href="{{ 'ML&DL/ML/1%20、监督学习/' | url }}">Machine Learning</a><a href="{{ 'ML&DL/DL/1%20、概述/' | url }}">Deep Learning</a><a href="{{ 'ML&DL/Tool/PyTorch/' | url }}">Tools &amp; resources</a></div>
-      <div><h2>TechMind</h2><a href="#about">About</a><a href="{{ config.repo_url }}" target="_blank" rel="noopener">View source ↗</a><a href="https://github.com/Gerard-Devlin" target="_blank" rel="noopener">Devlin ↗</a></div>
-    </div>
-    <div class="tm-footer__bottom"><a class="tm-brand" href="#top">TechMind</a><p>{{ config.copyright }}</p><a href="https://github.com/Gerard-Devlin" target="_blank" rel="noopener" aria-label="Devlin on GitHub">{% include ".icons/fontawesome/brands/github.svg" %}</a></div>
-  </footer>
+  {% include "partials/landing-footer.html" %}
   {% include "partials/footer-wordmark.html" %}
 </div>
 {% endblock %}

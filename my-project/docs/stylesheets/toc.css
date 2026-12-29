@@ -1,5 +1,7 @@
 /* The reference's quiet rail navigation, scoped to the desktop/right TOC only. */
 .md-sidebar--secondary {
+    /* Give the sticky sidebar its actual height so it stops at the end of main. */
+    height: auto;
     --tm-toc-muted: #737373;
     --tm-toc-current: #202020;
     --tm-toc-rail: #e5e5e5;

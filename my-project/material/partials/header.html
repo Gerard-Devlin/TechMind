@@ -31,7 +31,7 @@
     <div class="tm-header-nav" aria-label="Primary navigation">
       {% for nav_item in nav.items %}{{ nav_link(nav_item) }}{% endfor %}
     </div>
-    {% if config.extra.alternate %}{% include "partials/alternate.html" %}{% endif %}
+    {% include "partials/alternate.html" %}
     {% if "material/search" in config.plugins %}
       {% set search = config.plugins["material/search"] | attr("config") %}
       {% if search.enabled %}

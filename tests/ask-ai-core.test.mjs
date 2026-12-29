@@ -57,6 +57,7 @@ test('history is restricted to two completed turns', () => {
 test('source thumbnails support the same local folders as the course catalog', () => {
   const images = {os:'assets/start/fallback/residency-neurons.webp',dld:'assets/start/devday/realtime.jpg'};
   assert.equal(courseImagePath(base+'OS/2%20、进程管理/#3_1',base,images),images.os);
+  assert.equal(courseImagePath(base+'en/OS/2%20、进程管理/#ii-process-states',base,images),images.os);
   assert.equal(courseImagePath(base+'DLD/1/',base,images),images.dld);
   assert.equal(courseImagePath(base+'OS/',base,{os:'assets/start/fallback/../secret.jpg'}),'assets/start/fallback/signals-gradient.webp');
 });

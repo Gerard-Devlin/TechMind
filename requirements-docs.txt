@@ -1,6 +1,7 @@
 # Documentation versions verified with the TechMind templates and hooks.
 mkdocs==1.6.1
 mkdocs-material==9.7.6
+mkdocs-static-i18n==1.3.1
 pymdown-extensions==10.21.3
 mkdocs-git-committers-plugin-2==2.5.0
 mkdocs-git-revision-date-localized-plugin==1.5.2

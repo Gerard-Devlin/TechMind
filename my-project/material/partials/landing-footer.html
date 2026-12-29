@@ -1,0 +1,42 @@
+  <footer class="tm-footer">
+    <div class="tm-footer__links">
+      <div>
+        <h2>{{ ui('编程与算法', 'Programming &amp; algorithms') }}</h2>
+        <a href="{{ (language_root ~ 'C/1%20、入门/') | url }}">C</a>
+        <a href="{{ (language_root ~ 'Python/1%20、入门/') | url }}">Python</a>
+        <a href="{{ (language_root ~ 'DSA/1%20、概述/') | url }}">{{ ui('数据结构与算法', 'Data Structures &amp; Algorithms') }}</a>
+        <a href="{{ (language_root ~ 'PC/1%20、常用模板/') | url }}">{{ ui('程序设计竞赛', 'Competitive Programming') }}</a>
+      </div>
+      <div>
+        <h2>{{ ui('计算机系统', 'Computer systems') }}</h2>
+        <a href="{{ (language_root ~ 'DLD/1%20、数字逻辑基础/') | url }}">{{ ui('数字逻辑设计', 'Digital Logic &amp; Design') }}</a>
+        <a href="{{ (language_root ~ 'DBS/1%20、关系模型与SQL/') | url }}">{{ ui('数据库系统', 'Database Systems') }}</a>
+        <a href="{{ (language_root ~ 'COA/0%20、计算机系统概述/') | url }}">{{ ui('计算机组成与体系结构', 'Computer Organization and Architecture') }}</a>
+        <a href="{{ (language_root ~ 'Compilers/1%20、编译器简介/') | url }}">{{ ui('编译原理', 'Compilers') }}</a>
+        <a href="{{ (language_root ~ 'OS/1%20、引论/') | url }}">{{ ui('操作系统', 'Operating Systems') }}</a>
+      </div>
+      <div>
+        <h2>{{ ui('图形学与人工智能', 'Graphics &amp; AI') }}</h2>
+        <a href="{{ (language_root ~ 'CG/1%20、WebGL%20编程/') | url }}">{{ ui('计算机图形学', 'Computer Graphics') }}</a>
+        <a href="{{ (language_root ~ 'ML&DL/ML/1%20、监督学习/') | url }}">{{ ui('机器学习', 'Machine Learning') }}</a>
+        <a href="{{ (language_root ~ 'ML&DL/DL/1%20、概述/') | url }}">{{ ui('深度学习', 'Deep Learning') }}</a>
+        <a href="{{ (language_root ~ 'AIE/1%20、VLLM效率基础/') | url }}">{{ ui('AI 效率优化', 'AI Efficiency') }}</a>
+        <a href="{{ (language_root ~ 'ML&DL/Tool/PyTorch/') | url }}">{{ ui('工具与资源', 'Tools &amp; resources') }}</a>
+      </div>
+      <div>
+        <h2>TechMind</h2>
+        <a href="{{ nav.homepage.url | url }}#about">{{ ui('关于', 'About') }}</a>
+        <a href="{{ config.repo_url }}" target="_blank" rel="noopener">{{ ui('查看源码 ↗', 'View source ↗') }}</a>
+        <a href="https://github.com/Gerard-Devlin" target="_blank" rel="noopener">Devlin ↗</a>
+      </div>
+    </div>
+    <div class="tm-footer__bottom">
+      <a class="tm-brand" href="{{ nav.homepage.url | url }}">TechMind</a>
+      <p>{{ config.copyright }}</p>
+      <div class="tm-footer__socials">
+        {% for social in config.extra.social %}
+          <a href="{{ social.link }}" target="_blank" rel="noopener" aria-label="{{ social.name }}">{% include ".icons/" ~ social.icon ~ ".svg" %}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </footer>

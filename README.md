@@ -28,6 +28,10 @@ With **Ask AI**, readers can ask questions as they study, clarify unfamiliar con
 
 Feedback, corrections, and ideas are welcome. Open an [issue](https://github.com/Gerard-Devlin/TechMind/issues) or submit a pull request to help improve the learning resources.
 
+### Translating a chapter
+
+Keep the Chinese source at its existing path and add an English sibling, for example `OS/1 、引论.en.md`. Add the English chapter title under `nav_translations` for `en` in `my-project/mkdocs.yml`. Keep headings in the same order so readers can switch languages mid-chapter. Pages without a translation display the Chinese original.
+
 ## License
 
 Project code is released under the [MIT License](LICENSE). Third-party libraries, fonts, and media retain their respective licenses and attribution.
