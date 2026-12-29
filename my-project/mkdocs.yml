@@ -308,7 +308,7 @@ extra_css:
   - stylesheets/ask-ai.css?v=20261229-7
   - https://unpkg.com/katex@0/dist/katex.min.css
   - stylesheets/extra.css
-  - stylesheets/landing.css?v=20261230-3
+  - stylesheets/landing.css?v=20261230-4
   - stylesheets/start.css?v=20261023-1
   - stylesheets/footer-wordmark.css?v=20261022-2
   - stylesheets/toc.css?v=20261230-1

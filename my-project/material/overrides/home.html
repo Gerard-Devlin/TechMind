@@ -37,8 +37,12 @@
     </div>
     <div class="tm-hero__copy">
       <h1 id="hero-title" data-tm-headline>
-        <span data-tm-headline-lead>{{ ui('别再死记硬背。', 'Stop memorizing.') }}</span>
-        <span class="tm-title-accent"><span data-tm-headline-accent-start>{{ ui('多想', 'Think ') }}</span><span data-tm-headline-accent-end>{{ ui('一步。', 'deeper.') }}</span></span>
+        <span class="tm-headline-mask tm-headline-mask--lead">
+          <span class="tm-headline-line" data-tm-headline-lead>{{ ui('别再死记硬背。', 'Stop memorizing.') }}</span>
+        </span>
+        <span class="tm-headline-mask tm-headline-mask--accent">
+          <span class="tm-title-accent"><span data-tm-headline-accent-start>{{ ui('多想', 'Think ') }}</span><span data-tm-headline-accent-end>{{ ui('一步。', 'deeper.') }}</span></span>
+        </span>
       </h1>
       <div class="tm-actions">
         <a class="tm-pill tm-pill--primary" href="{{ (language_root ~ 'start/') | url }}">{{ ui('开始学习', 'Get Started') }} {{ arrow() }}</a>
