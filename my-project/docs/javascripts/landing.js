@@ -57,6 +57,88 @@
       }
     }
 
+    const reveal = home.querySelector('[data-tm-reveal]');
+    if (reveal) {
+      const section = reveal.closest('.tm-intro');
+      const pin = section.querySelector('.tm-intro__pin');
+      const stickers = [...section.querySelectorAll('[data-tm-sticker]')];
+      const text = reveal.textContent;
+      const words = text.trim().split(/\s+/).map(word => {
+        const span = document.createElement('span');
+        span.textContent = word;
+        return span;
+      });
+      reveal.replaceChildren(...words.flatMap((word, i) => i ? [' ', word] : [word]));
+      let frame = 0;
+      function paintWords() {
+        frame = 0;
+        const distance = section.offsetHeight - pin.offsetHeight;
+        if (distance <= 0) return;
+        // Leave the last part of the pin fully lit before the next section.
+        const progress = clamp(-section.getBoundingClientRect().top / distance / .92);
+        const cursor = progress * words.length;
+        words.forEach((word, i) => {
+          const opacity = (.24 + .76 * clamp(cursor - i)).toFixed(3);
+          if (word.style.getPropertyValue('--lit') !== opacity) word.style.setProperty('--lit', opacity);
+        });
+        stickers.forEach((sticker, i) => {
+          const threshold = Number(sticker.dataset.tmSticker) || 0;
+          sticker.classList.toggle('is-popped', reduced.matches || progress >= threshold);
+          const drift = reduced.matches ? 0 : (progress - 0.5) * 16 * (i % 2 ? 1 : -1);
+          sticker.style.setProperty('--drift', `${drift.toFixed(1)}px`);
+        });
+      }
+      function scheduleWords() {
+        if (!frame) frame = requestAnimationFrame(paintWords);
+      }
+      section.dataset.revealReady = '';
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) window.addEventListener('scroll', scheduleWords, { passive: true, signal });
+        else window.removeEventListener('scroll', scheduleWords);
+        scheduleWords();
+      });
+      observer.observe(section);
+      window.addEventListener('resize', scheduleWords, { signal });
+      reduced.addEventListener('change', scheduleWords, { signal });
+      stickers.forEach(sticker => {
+        const resetTug = () => {
+          sticker.classList.remove('is-tugging');
+          sticker.style.removeProperty('--pull-x');
+          sticker.style.removeProperty('--pull-y');
+          sticker.style.removeProperty('--pull-rot');
+          sticker.style.removeProperty('--pull-scale');
+        };
+        sticker.addEventListener('pointermove', event => {
+          if (reduced.matches || event.pointerType === 'touch') return;
+          const rect = sticker.getBoundingClientRect();
+          const nx = clamp(((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1, -1, 1);
+          const ny = clamp(((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1, -1, 1);
+          sticker.classList.add('is-tugging');
+          sticker.style.setProperty('--pull-x', `${(nx * 12).toFixed(1)}px`);
+          sticker.style.setProperty('--pull-y', `${(ny * 10).toFixed(1)}px`);
+          sticker.style.setProperty('--pull-rot', `${(nx * 6).toFixed(2)}deg`);
+          sticker.style.setProperty('--pull-scale', '1.06');
+        }, { signal });
+        sticker.addEventListener('pointerleave', resetTug, { signal });
+        sticker.addEventListener('pointercancel', resetTug, { signal });
+      });
+      paintWords();
+      cleanups.push(() => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        delete section.dataset.revealReady;
+        stickers.forEach(sticker => {
+          sticker.classList.remove('is-popped', 'is-tugging');
+          sticker.style.removeProperty('--drift');
+          sticker.style.removeProperty('--pull-x');
+          sticker.style.removeProperty('--pull-y');
+          sticker.style.removeProperty('--pull-rot');
+          sticker.style.removeProperty('--pull-scale');
+        });
+        reveal.textContent = text;
+      });
+    }
+
     const introVideo = home.querySelector('[data-tm-intro-video]');
     if (introVideo) {
       const introFrame = introVideo.closest('.tm-showcase__frame--intro');

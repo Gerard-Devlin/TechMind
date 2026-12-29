@@ -162,7 +162,7 @@ extra:
 extra_javascript:
   - path: javascripts/ask-ai.js?v=20261229-8
     type: module
-  - javascripts/landing.js
+  - javascripts/landing.js?v=20261229-11
   - path: javascripts/start.js?v=20261022-8
     type: module
   - path: javascripts/footer-wordmark.js?v=20261022-2
@@ -182,7 +182,7 @@ extra_css:
   - stylesheets/ask-ai.css?v=20261229-7
   - https://unpkg.com/katex@0/dist/katex.min.css
   - stylesheets/extra.css
-  - stylesheets/landing.css
+  - stylesheets/landing.css?v=20261229-11
   - stylesheets/start.css?v=20261023-1
   - stylesheets/footer-wordmark.css?v=20261022-2
   - stylesheets/toc.css
