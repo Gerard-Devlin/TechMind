@@ -59,7 +59,7 @@ function initialize(root) {
     },
     renderer(token) { return `<code class="tm-ai__math-${token.display ? 'display' : 'inline'}">${escapeHTML(token.text)}</code>`; },
   }] });
-  const arrowIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const arrowIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.293 5.293a1 1 0 0 1 1.414 0l5 5a1 1 0 0 1-1.414 1.414L13 8.414V18a1 1 0 1 1-2 0V8.414l-3.293 3.293a1 1 0 0 1-1.414-1.414l5-5Z" clip-rule="evenodd"/></svg>';
   const copyIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="3" width="12" height="14" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M16 17v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3h1" stroke="currentColor" stroke-width="1.6"/></svg>';
   let turns = [];
   let selectedMode = 'answer';
@@ -90,8 +90,15 @@ function initialize(root) {
     launcher.setAttribute('aria-expanded', 'true');
     panel.setAttribute('aria-hidden', 'false');
     panel.inert = false;
-    // Do not summon a phone keyboard just by opening the drawer.
-    (mobile.matches ? $('[data-ai-close]') : input).focus({ preventScroll: true });
+    // Wait for the hidden launcher to be replaced by the visible panel before
+    // restoring focus. Phones land on the close button so the keyboard stays down.
+    const focusTarget = mobile.matches ? $('[data-ai-close]') : input;
+    const focusPanel = () => {
+      if (!root.classList.contains('is-open') || panel.inert) return;
+      if (getComputedStyle(panel).visibility === 'hidden') return requestAnimationFrame(focusPanel);
+      focusTarget.focus({ preventScroll: true });
+    };
+    requestAnimationFrame(focusPanel);
     positionRestoredConversation();
     scheduleFollowScroll();
     if (root.dataset.siteKey) loadTurnstile().catch(() => {});
@@ -108,8 +115,8 @@ function initialize(root) {
   }
 
   function updateInput() {
-    input.style.height = '36px';
-    input.style.height = `${Math.min(126, Math.max(36, input.scrollHeight))}px`;
+    input.style.height = '32px';
+    input.style.height = `${Math.min(122, Math.max(32, input.scrollHeight))}px`;
     send.disabled = !controller && !input.value.trim();
   }
 
